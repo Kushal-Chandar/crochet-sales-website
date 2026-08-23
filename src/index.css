@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500;1,9..144,600&family=Karla:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-linen: #eae2d2;
+  --color-linen-deep: #ddd2ba;
+  --color-linen-high: #f3eee1;
+  --color-ink: #2b2620;
+  --color-ink-soft: #6b6153;
+  --color-rose: #c97b63;
+  --color-rose-deep: #a85f49;
+  --color-mustard: #d6a63a;
+  --color-mustard-deep: #b3872a;
+  --color-sage: #7c8a6b;
+  --color-sage-deep: #5f6c50;
+  --color-indigo: #465c7a;
+  --color-indigo-deep: #344762;
+
+  --font-serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", ui-serif, serif;
+  --font-sans: "Karla", "Segoe UI", ui-sans-serif, sans-serif;
+  --font-mono: "Space Mono", "SFMono-Regular", ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-linen-deep);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-linen);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-indigo);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scalloped shell-stitch edge, used at the base of every product photo */
+.scallop-edge::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 18px;
+  background:
+    radial-gradient(circle at 9px 9px, var(--color-linen-high) 9px, transparent 9.5px) 0 0 / 18px 18px repeat-x;
+}
