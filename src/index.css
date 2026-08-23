@@ -51,6 +51,14 @@
   }
 }
 
+@keyframes skein-sway {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-4deg); }
+}
+.skein-sway {
+  animation: skein-sway 4.5s ease-in-out infinite;
+}
+
 /* Scalloped shell-stitch edge, used at the base of every product photo */
 .scallop-edge::after {
   content: "";

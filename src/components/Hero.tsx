@@ -1,4 +1,4 @@
-import { motion, type Variants } from "framer-motion"
+import { motion, useReducedMotion, type Variants } from "framer-motion"
 import { Button } from "@/components/ui/button"
 
 const container: Variants = {
@@ -30,6 +30,8 @@ const SKEINS = [
 ]
 
 export function Hero() {
+  const shouldReduceMotion = useReducedMotion()
+
   return (
     <section id="top" className="relative overflow-hidden px-6 pt-20 pb-16 sm:pt-28 sm:pb-24">
       <motion.div
@@ -38,21 +40,37 @@ export function Hero() {
         animate="show"
         className="mx-auto max-w-3xl text-center"
       >
-        <motion.p variants={item} className="font-mono text-xs uppercase tracking-[0.2em] text-rose-deep">
-          made to order &middot; shared with you
-        </motion.p>
         <motion.h1
           variants={item}
-          className="mt-6 font-serif text-5xl leading-[1.08] text-ink sm:text-6xl md:text-7xl"
+          className="font-serif text-5xl leading-[1.08] text-ink sm:text-6xl md:text-7xl"
         >
           hand crocheted
           <br />
-          <em className="italic text-rose-deep">for the people</em>
+          <span className="relative inline-block italic text-rose-deep">
+            for the people
+            <motion.svg
+              viewBox="0 0 220 14"
+              preserveAspectRatio="none"
+              className="absolute -bottom-1 left-0 h-3 w-full text-rose-deep/70 sm:h-3.5"
+              fill="none"
+              aria-hidden="true"
+            >
+              <motion.path
+                d="M2 8 Q 24 1, 46 8 T 90 8 T 134 8 T 178 8 T 218 8"
+                stroke="currentColor"
+                strokeWidth="4"
+                strokeLinecap="round"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.9, delay: 1.05, ease: "easeInOut" }}
+              />
+            </motion.svg>
+          </span>
           <br />
           you love.
         </motion.h1>
         <motion.p variants={item} className="mx-auto mt-7 max-w-md text-balance text-base leading-relaxed text-ink-soft sm:text-lg">
-          Looped, knotted, and woven by hand &mdash; in cotton, jute, and chunky wool.
+          Looped, knotted, and woven by hand, in cotton, jute, and chunky wool.
           Browse the catalogue, then send a message to make one yours.
         </motion.p>
         <motion.div variants={item} className="mt-9">
@@ -74,9 +92,13 @@ export function Hero() {
             key={i}
             variants={skeinItem}
             whileHover={{ y: -6, rotate: -6 }}
-            className="h-9 w-9 rounded-full shadow-sm sm:h-11 sm:w-11"
-            style={{ backgroundColor: c }}
-          />
+            className="block h-9 w-9 sm:h-11 sm:w-11"
+          >
+            <span
+              className={shouldReduceMotion ? "block h-full w-full rounded-full shadow-sm" : "skein-sway block h-full w-full rounded-full shadow-sm"}
+              style={{ backgroundColor: c, animationDelay: `${1.3 + i * 0.25}s` }}
+            />
+          </motion.span>
         ))}
       </motion.div>
     </section>

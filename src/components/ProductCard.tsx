@@ -1,6 +1,7 @@
 import { motion } from "framer-motion"
 import { CATEGORIES, waLink, igLink, fbLink, type Product } from "@/data/shop"
 import { StitchMark } from "@/components/StitchMark"
+import { WhatsAppIcon, InstagramIcon, FacebookIcon } from "@/components/icons"
 
 function YarnMark() {
   return (
@@ -12,16 +13,17 @@ function YarnMark() {
   )
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, index }: { product: Product; index: number }) {
   const cat = CATEGORIES[product.category]
 
   return (
     <motion.article
       layout
       initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-10% 0px -10% 0px" }}
       exit={{ opacity: 0, scale: 0.94 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.45, delay: Math.min(index, 5) * 0.06, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -6 }}
       className="group flex flex-col overflow-hidden rounded-2xl bg-linen-high shadow-[0_1px_0_0_var(--color-linen-deep)]"
     >
@@ -29,16 +31,15 @@ export function ProductCard({ product }: { product: Product }) {
         className="scallop-edge relative flex h-44 items-center justify-center overflow-hidden"
         style={{ background: `linear-gradient(150deg, ${cat.accent}, ${cat.accentDeep})` }}
       >
-        <YarnMark />
+        <div className="transition-transform duration-500 ease-out group-hover:rotate-12 group-hover:scale-110">
+          <YarnMark />
+        </div>
         <StitchMark className="absolute left-4 top-4 h-2 w-16 text-white/50" />
-        <span className="absolute right-3 top-3 rounded-full bg-ink/70 px-2.5 py-1 font-mono text-[9px] uppercase tracking-wider text-linen-high">
-          placeholder photo
-        </span>
       </div>
 
       <div className="flex flex-1 flex-col gap-3 px-5 pb-5 pt-6">
-        <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-ink-soft">
-          <span className="inline-flex items-center gap-1.5">
+        <div className="flex items-center justify-between gap-2 text-xs text-ink-soft">
+          <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: cat.accent }} aria-hidden="true" />
             {cat.label}
           </span>
@@ -59,27 +60,27 @@ export function ProductCard({ product }: { product: Product }) {
               target="_blank"
               rel="noopener"
               aria-label={`Ask about ${product.name} on WhatsApp`}
-              className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 text-[11px] font-mono text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
+              className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
             >
-              WA
+              <WhatsAppIcon className="h-4 w-4" />
             </a>
             <a
               href={igLink}
               target="_blank"
               rel="noopener"
               aria-label={`See more like ${product.name} on Instagram`}
-              className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 text-[11px] font-mono text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
+              className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
             >
-              IG
+              <InstagramIcon className="h-4 w-4" />
             </a>
             <a
               href={fbLink}
               target="_blank"
               rel="noopener"
               aria-label={`See more like ${product.name} on Facebook`}
-              className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 text-[11px] font-mono text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
+              className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
             >
-              FB
+              <FacebookIcon className="h-4 w-4" />
             </a>
           </div>
         </div>

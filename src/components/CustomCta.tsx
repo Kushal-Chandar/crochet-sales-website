@@ -8,8 +8,8 @@ export function CustomCta() {
       <Reveal className="mx-auto max-w-lg text-center">
         <h2 className="font-serif text-3xl italic text-ink">Don't see what you're after?</h2>
         <p className="mt-4 text-ink-soft">
-          Custom colours, sizes, and made-up-on-the-spot ideas are welcome &mdash; send
-          a message and we'll figure it out together.
+          Custom colours, sizes, and made-up-on-the-spot ideas are welcome.
+          Send a message and we'll figure it out together.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Button asChild variant="primary">

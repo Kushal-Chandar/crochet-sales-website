@@ -1,5 +1,6 @@
 import { motion } from "framer-motion"
 import { SHOP, waLink, igLink, fbLink } from "@/data/shop"
+import { WhatsAppIcon, InstagramIcon, FacebookIcon } from "@/components/icons"
 
 export function SiteHeader() {
   return (
@@ -12,21 +13,22 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <a
           href="#top"
-          className="font-serif text-xl italic tracking-tight text-ink"
+          className="group relative font-serif text-xl italic tracking-tight text-ink"
         >
           {SHOP.name.split(" & ")[0]}
           <span className="mx-1.5 not-italic text-rose-deep">&amp;</span>
           {SHOP.name.split(" & ")[1]}
+          <span className="absolute -bottom-0.5 left-0 h-[2px] w-full origin-left scale-x-0 bg-rose-deep transition-transform duration-300 ease-out group-hover:scale-x-100" />
         </a>
-        <nav aria-label="Contact links" className="flex items-center gap-5 font-mono text-[11px] uppercase tracking-wider text-ink-soft">
-          <a className="transition-colors hover:text-rose-deep" href={waLink()} target="_blank" rel="noopener">
-            WhatsApp
+        <nav aria-label="Contact links" className="flex items-center gap-4 text-ink-soft">
+          <a className="transition-colors hover:text-rose-deep" href={waLink()} target="_blank" rel="noopener" aria-label="WhatsApp">
+            <WhatsAppIcon className="h-[18px] w-[18px]" />
           </a>
-          <a className="transition-colors hover:text-rose-deep" href={igLink} target="_blank" rel="noopener">
-            Instagram
+          <a className="transition-colors hover:text-rose-deep" href={igLink} target="_blank" rel="noopener" aria-label="Instagram">
+            <InstagramIcon className="h-[18px] w-[18px]" />
           </a>
-          <a className="transition-colors hover:text-rose-deep" href={fbLink} target="_blank" rel="noopener">
-            Facebook
+          <a className="transition-colors hover:text-rose-deep" href={fbLink} target="_blank" rel="noopener" aria-label="Facebook">
+            <FacebookIcon className="h-[18px] w-[18px]" />
           </a>
         </nav>
       </div>

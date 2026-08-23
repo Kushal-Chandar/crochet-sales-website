@@ -1,4 +1,4 @@
-// Edit these to go live — no other file needs to change.
+// Edit these to go live. No other file needs to change.
 export const SHOP = {
   name: "Hook & Home",
   whatsappNumber: "911234567890", // country code + number, no + or spaces
