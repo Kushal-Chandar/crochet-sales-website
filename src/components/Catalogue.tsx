@@ -12,7 +12,7 @@ export function Catalogue() {
         <Reveal className="text-center">
           <h2 className="font-serif text-4xl italic text-ink">The Catalogue</h2>
           <p className="mt-3 text-ink-soft">
-            Purses, charms, flowers, wall weaves, and more. Tap a colour to filter by kind.
+            Bags, bandhanvars, rakhi, flowers and more. Tap a colour to filter by kind.
           </p>
         </Reveal>
         <Reveal delay={0.1} className="mt-10">

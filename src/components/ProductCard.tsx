@@ -1,7 +1,7 @@
 import { motion } from "framer-motion"
-import { CATEGORIES, waLink, igLink, fbLink, type Product } from "@/data/shop"
+import { CATEGORIES, waLink, type Product } from "@/data/shop"
 import { StitchMark } from "@/components/StitchMark"
-import { WhatsAppIcon, InstagramIcon, FacebookIcon } from "@/components/icons"
+import { WhatsAppIcon } from "@/components/icons"
 
 function YarnMark() {
   return (
@@ -31,10 +31,21 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
         className="scallop-edge relative flex h-44 items-center justify-center overflow-hidden"
         style={{ background: `linear-gradient(150deg, ${cat.accent}, ${cat.accentDeep})` }}
       >
-        <div className="transition-transform duration-500 ease-out group-hover:rotate-12 group-hover:scale-110">
-          <YarnMark />
-        </div>
-        <StitchMark className="absolute left-4 top-4 h-2 w-16 text-white/50" />
+        {product.photo ? (
+          <img
+            src={`${import.meta.env.BASE_URL}photos/${product.photo}`}
+            alt={product.name}
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          <>
+            <div className="transition-transform duration-500 ease-out group-hover:rotate-12 group-hover:scale-110">
+              <YarnMark />
+            </div>
+            <StitchMark className="absolute left-4 top-4 h-2 w-16 text-white/50" />
+          </>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 px-5 pb-5 pt-6">
@@ -43,46 +54,23 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: cat.accent }} aria-hidden="true" />
             {cat.label}
           </span>
-          <span>{product.stock}</span>
+          <span>made to order</span>
         </div>
 
         <h3 className="font-serif text-lg italic leading-snug text-ink">{product.name}</h3>
         <p className="text-sm leading-relaxed text-ink-soft">{product.desc}</p>
 
-        <div className="mt-auto flex items-center justify-between border-t border-linen-deep pt-4">
-          <div className="flex flex-col">
-            <span className="font-mono text-base text-ink">&#8377;{product.price}</span>
-            <span className="text-[11px] text-ink-soft">{product.material}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <a
-              href={waLink(product.name)}
-              target="_blank"
-              rel="noopener"
-              aria-label={`Ask about ${product.name} on WhatsApp`}
-              className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
-            >
-              <WhatsAppIcon className="h-4 w-4" />
-            </a>
-            <a
-              href={igLink}
-              target="_blank"
-              rel="noopener"
-              aria-label={`See more like ${product.name} on Instagram`}
-              className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
-            >
-              <InstagramIcon className="h-4 w-4" />
-            </a>
-            <a
-              href={fbLink}
-              target="_blank"
-              rel="noopener"
-              aria-label={`See more like ${product.name} on Facebook`}
-              className="grid h-9 w-9 place-items-center rounded-full border border-ink/20 text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
-            >
-              <FacebookIcon className="h-4 w-4" />
-            </a>
-          </div>
+        <div className="mt-auto border-t border-linen-deep pt-4">
+          <a
+            href={waLink(product.name)}
+            target="_blank"
+            rel="noopener"
+            aria-label={`Enquire about ${product.name} on WhatsApp`}
+            className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-sm text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
+          >
+            <WhatsAppIcon className="h-4 w-4" />
+            Enquire on WhatsApp
+          </a>
         </div>
       </div>
     </motion.article>

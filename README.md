@@ -1,32 +1,22 @@
-# React + TypeScript + Vite
+# Archana's Bauble Knots
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Made-to-order crochet catalogue. No prices or cart; enquiries go to WhatsApp and delivery is charged separately.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+    npm ci
+    npm run dev
+    npm run build
+    npm run lint
 
-## React Compiler
+## Update
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Items, categories, WhatsApp number, Instagram handle: `src/data/shop.ts`
+- Photos: put files in `public/photos/`, then set `photo` on the item
 
-## Expanding the Oxlint configuration
+## Deploy
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+A push to `master` publishes to GitHub Pages.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+For a custom domain, set `domain` in `vite.config.ts`, then also enter it under
+the repository's Settings > Pages and point the domain's DNS at GitHub.

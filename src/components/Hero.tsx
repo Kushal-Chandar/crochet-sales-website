@@ -44,10 +44,10 @@ export function Hero() {
           variants={item}
           className="font-serif text-5xl leading-[1.08] text-ink sm:text-6xl md:text-7xl"
         >
-          hand crocheted
+          handmade crochet
           <br />
           <span className="relative inline-block italic text-rose-deep">
-            for the people
+            made with love,
             <motion.svg
               viewBox="0 0 220 14"
               preserveAspectRatio="none"
@@ -67,11 +67,11 @@ export function Hero() {
             </motion.svg>
           </span>
           <br />
-          you love.
+          one stitch at a time.
         </motion.h1>
         <motion.p variants={item} className="mx-auto mt-7 max-w-md text-balance text-base leading-relaxed text-ink-soft sm:text-lg">
-          Looped, knotted, and woven by hand, in cotton, jute, and chunky wool.
-          Browse the catalogue, then send a message to make one yours.
+          Accessories, home décor and gifts, made to order. Browse the catalogue,
+          then send a WhatsApp message to make one yours.
         </motion.p>
         <motion.div variants={item} className="mt-9">
           <Button asChild variant="primary">

@@ -9,7 +9,7 @@ export function CustomCta() {
         <h2 className="font-serif text-3xl italic text-ink">Don't see what you're after?</h2>
         <p className="mt-4 text-ink-soft">
           Custom colours, sizes, and made-up-on-the-spot ideas are welcome.
-          Send a message and we'll figure it out together.
+          Every piece is made to order, and delivery is charged separately.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Button asChild variant="primary">
@@ -17,11 +17,13 @@ export function CustomCta() {
               Message on WhatsApp
             </a>
           </Button>
-          <Button asChild variant="outline">
-            <a href={igLink} target="_blank" rel="noopener">
-              Follow on Instagram
-            </a>
-          </Button>
+          {igLink && (
+            <Button asChild variant="outline">
+              <a href={igLink} target="_blank" rel="noopener">
+                Follow on Instagram
+              </a>
+            </Button>
+          )}
         </div>
       </Reveal>
     </section>

@@ -18,11 +18,3 @@ export function InstagramIcon({ className }: IconProps) {
     </svg>
   )
 }
-
-export function FacebookIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M14.5 21v-7.2h2.4l.4-2.8h-2.8V9.1c0-.8.2-1.35 1.4-1.35h1.5V5.2c-.25-.04-1.1-.1-2.1-.1-2.1 0-3.5 1.25-3.5 3.55v2.35H9.4v2.8h2.4V21" />
-    </svg>
-  )
-}
