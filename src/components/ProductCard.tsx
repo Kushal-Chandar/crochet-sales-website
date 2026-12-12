@@ -3,7 +3,7 @@ import { CATEGORIES, PRODUCTS, waLink, type Product } from "@/data/shop"
 import { StitchMark } from "@/components/StitchMark"
 import { WhatsAppIcon } from "@/components/icons"
 
-// Once any item has photos, every card takes the tall shape so rows stay even.
+// Once any item has photos, every card takes the photo shape so rows stay even.
 const TALL = PRODUCTS.some((p) => p.photos?.length)
 
 // Touch users swipe; a click moves mouse users to the next photo.
@@ -37,7 +37,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
       className="group flex flex-col overflow-hidden rounded-2xl bg-linen-high shadow-[0_1px_0_0_var(--color-linen-deep)]"
     >
       <div
-        className={`scallop-edge relative flex items-center justify-center overflow-hidden ${TALL ? "aspect-[2/3]" : "h-44"}`}
+        className={`scallop-edge relative flex items-center justify-center overflow-hidden ${TALL ? "aspect-[4/5]" : "h-44"}`}
         style={{ background: `linear-gradient(150deg, ${cat.accent}, ${cat.accentDeep})` }}
       >
         {product.photos?.length ? (
@@ -45,15 +45,21 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             onClick={(e) => showNext(e.currentTarget)}
             className="absolute inset-0 flex cursor-pointer snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
           >
-            {product.photos.map((file, i) => (
-              <img
-                key={file}
-                src={`${import.meta.env.BASE_URL}photos/${file}`}
-                alt={`${product.name}, photo ${i + 1} of ${product.photos!.length}`}
-                loading="lazy"
-                className="h-full w-full shrink-0 snap-center object-cover"
-              />
-            ))}
+            {product.photos.map((file, i) => {
+              const src = `${import.meta.env.BASE_URL}photos/${file}`
+              return (
+                // The whole piece stays visible; a blurred copy fills the spare space.
+                <div key={file} className="relative h-full w-full shrink-0 snap-center overflow-hidden">
+                  <img src={src} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl" />
+                  <img
+                    src={src}
+                    alt={`${product.name}, photo ${i + 1} of ${product.photos!.length}`}
+                    loading="lazy"
+                    className="relative h-full w-full object-contain"
+                  />
+                </div>
+              )
+            })}
           </div>
         ) : (
           <>
