@@ -18,7 +18,7 @@ export function CategoryFilters({
   ]
 
   return (
-    <div className="flex flex-wrap justify-center gap-2 sm:gap-3" role="group" aria-label="Filter by category">
+    <div className="-mx-6 flex gap-1 overflow-x-auto px-6 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-2 sm:px-0" role="group" aria-label="Filter by category">
       {chips.map((chip) => {
         const active = value === chip.id
         return (
@@ -27,7 +27,7 @@ export function CategoryFilters({
             type="button"
             onClick={() => onChange(chip.id)}
             aria-pressed={active}
-            className="relative rounded-full px-4 py-2 text-sm font-medium transition-colors sm:px-5"
+            className="relative min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors sm:px-5"
           >
             {active && (
               <motion.span

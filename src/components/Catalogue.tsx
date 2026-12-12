@@ -7,7 +7,7 @@ export function Catalogue() {
   const [filter, setFilter] = useState<FilterValue>("all")
 
   return (
-    <section id="catalogue" className="px-6 py-20">
+    <section id="catalogue" className="scroll-mt-16 px-6 py-16 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <Reveal className="text-center">
           <h2 className="font-serif text-4xl italic text-ink">The Catalogue</h2>

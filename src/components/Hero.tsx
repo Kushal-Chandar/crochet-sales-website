@@ -33,7 +33,7 @@ export function Hero() {
   const shouldReduceMotion = useReducedMotion()
 
   return (
-    <section id="top" className="relative overflow-hidden px-6 pt-20 pb-16 sm:pt-28 sm:pb-24">
+    <section id="top" className="relative overflow-hidden px-6 pt-14 pb-14 sm:pt-28 sm:pb-24">
       <motion.div
         variants={container}
         initial="hidden"
@@ -42,7 +42,7 @@ export function Hero() {
       >
         <motion.h1
           variants={item}
-          className="font-serif text-5xl leading-[1.08] text-ink sm:text-6xl md:text-7xl"
+          className="font-serif text-[clamp(2rem,9vw,3rem)] leading-[1.12] text-ink sm:text-6xl sm:leading-[1.08] md:text-7xl"
         >
           handmade crochet
           <br />

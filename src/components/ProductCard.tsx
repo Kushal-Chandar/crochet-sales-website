@@ -1,7 +1,16 @@
 import { motion } from "framer-motion"
-import { CATEGORIES, waLink, type Product } from "@/data/shop"
+import { CATEGORIES, PRODUCTS, waLink, type Product } from "@/data/shop"
 import { StitchMark } from "@/components/StitchMark"
 import { WhatsAppIcon } from "@/components/icons"
+
+// Once any item has photos, every card takes the tall shape so rows stay even.
+const TALL = PRODUCTS.some((p) => p.photos?.length)
+
+// Touch users swipe; a click moves mouse users to the next photo.
+function showNext(strip: HTMLElement) {
+  const atEnd = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1
+  strip.scrollTo({ left: atEnd ? 0 : strip.scrollLeft + strip.clientWidth, behavior: "smooth" })
+}
 
 function YarnMark() {
   return (
@@ -28,16 +37,24 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
       className="group flex flex-col overflow-hidden rounded-2xl bg-linen-high shadow-[0_1px_0_0_var(--color-linen-deep)]"
     >
       <div
-        className="scallop-edge relative flex h-44 items-center justify-center overflow-hidden"
+        className={`scallop-edge relative flex items-center justify-center overflow-hidden ${TALL ? "aspect-[2/3]" : "h-44"}`}
         style={{ background: `linear-gradient(150deg, ${cat.accent}, ${cat.accentDeep})` }}
       >
-        {product.photo ? (
-          <img
-            src={`${import.meta.env.BASE_URL}photos/${product.photo}`}
-            alt={product.name}
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+        {product.photos?.length ? (
+          <div
+            onClick={(e) => showNext(e.currentTarget)}
+            className="absolute inset-0 flex cursor-pointer snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
+          >
+            {product.photos.map((file, i) => (
+              <img
+                key={file}
+                src={`${import.meta.env.BASE_URL}photos/${file}`}
+                alt={`${product.name}, photo ${i + 1} of ${product.photos!.length}`}
+                loading="lazy"
+                className="h-full w-full shrink-0 snap-center object-cover"
+              />
+            ))}
+          </div>
         ) : (
           <>
             <div className="transition-transform duration-500 ease-out group-hover:rotate-12 group-hover:scale-110">
@@ -45,6 +62,11 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             </div>
             <StitchMark className="absolute left-4 top-4 h-2 w-16 text-white/50" />
           </>
+        )}
+        {(product.photos?.length ?? 0) > 1 && (
+          <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-ink/70 px-2.5 py-1 text-xs text-linen-high">
+            {product.photos!.length} photos
+          </span>
         )}
       </div>
 
@@ -66,7 +88,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             target="_blank"
             rel="noopener"
             aria-label={`Enquire about ${product.name} on WhatsApp`}
-            className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-sm text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-ink/20 px-4 text-sm text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
           >
             <WhatsAppIcon className="h-4 w-4" />
             Enquire on WhatsApp

@@ -46,8 +46,9 @@ export type Product = {
   name: string
   category: CategoryId
   desc: string
-  // Put the photo in public/photos/ and give its file name here, e.g. "pink-bow.jpg".
-  photo?: string
+  // File names inside public/photos/, e.g. ["02-bags-1.jpg", "02-bags-2.jpg"].
+  // With more than one, visitors swipe between them.
+  photos?: string[]
 }
 
 export const PRODUCTS: Product[] = [
@@ -62,11 +63,11 @@ export const PRODUCTS: Product[] = [
   { id: "festive-hanging", name: "Festive Floral Hanging", category: "festive", desc: "A floral hanging finished with coin trim." },
   { id: "santa", name: "Santa Ornament", category: "festive", desc: "A crocheted Santa to hang up for Christmas." },
   { id: "tealight", name: "Tealight Surrounds", category: "cosy", desc: "Crochet surrounds for tealights." },
-  { id: "devotional", name: "Devotional Outfits", category: "devotional", desc: "Crochet outfits and decorative details." },
+  { id: "devotional", name: "Laddu Gopal Outfits", category: "devotional", desc: "Laddu Gopal style crochet outfits and decorative details." },
   { id: "tissue-holder", name: "Floral Tissue Holder", category: "beauty", desc: "A crochet tissue holder with flowers." },
   { id: "bag-charms", name: "Bag Charms", category: "gifts", desc: "Little crochet charms to clip onto a bag." },
   { id: "rakhi", name: "Crochet Rakhi", category: "gifts", desc: "Handmade rakhi in four designs." },
-  { id: "coin-purse", name: "Coin Purse", category: "gifts", desc: "A small crochet purse for coins." },
+  { id: "coin-purse", name: "Coin Purse", category: "gifts", desc: "Small purses in pink and white stripes, plus five colourful designs." },
   { id: "sunflowers", name: "Sunflower Collection", category: "floral", desc: "Crochet sunflowers that stay bright." },
   { id: "roses", name: "Rose Bouquet", category: "floral", desc: "Crochet roses in a brass or ceramic vase. Vases and designs may vary." },
 ]

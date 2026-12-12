@@ -8,7 +8,7 @@ export function ProductGrid({ filter }: { filter: FilterValue }) {
 
   return (
     <div>
-      <div className="h-5 text-center">
+      <div className="mt-4 h-5 text-center">
         <AnimatePresence mode="wait">
           <motion.p
             key={filter}

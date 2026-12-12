@@ -12,7 +12,7 @@ Made-to-order crochet catalogue. No prices or cart; enquiries go to WhatsApp and
 ## Update
 
 - Items, categories, WhatsApp number, Instagram handle: `src/data/shop.ts`
-- Photos: put files in `public/photos/`, then set `photo` on the item
+- Photos: put files in `public/photos/`, then list their names in `photos` on the item
 
 ## Deploy
 
