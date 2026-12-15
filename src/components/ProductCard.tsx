@@ -1,16 +1,20 @@
+import { useState } from "react"
 import { motion } from "framer-motion"
 import { CATEGORIES, PRODUCTS, waLink, type Product } from "@/data/shop"
 import { StitchMark } from "@/components/StitchMark"
 import { WhatsAppIcon } from "@/components/icons"
+import { Lightbox } from "@/components/Lightbox"
 
 // Once any item has photos, every card takes the photo shape so rows stay even.
 const TALL = PRODUCTS.some((p) => p.photos?.length)
 
-// Touch users swipe; a click moves mouse users to the next photo.
-function showNext(strip: HTMLElement) {
-  const atEnd = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1
-  strip.scrollTo({ left: atEnd ? 0 : strip.scrollLeft + strip.clientWidth, behavior: "smooth" })
+const photoIndex = (strip: HTMLElement) => Math.round(strip.scrollLeft / strip.clientWidth)
+
+function slide(strip: HTMLElement | null, by: number) {
+  if (strip) strip.scrollBy({ left: by * strip.clientWidth, behavior: "smooth" })
 }
+
+const chevron = "absolute top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-linen-high/90 text-ink opacity-0 shadow transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:grid"
 
 function YarnMark() {
   return (
@@ -24,6 +28,9 @@ function YarnMark() {
 
 export function ProductCard({ product, index }: { product: Product; index: number }) {
   const cat = CATEGORIES[product.category]
+  const [viewing, setViewing] = useState<number | null>(null)
+  const [strip, setStrip] = useState<HTMLDivElement | null>(null)
+  const count = product.photos?.length ?? 0
 
   return (
     <motion.article
@@ -42,12 +49,14 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
       >
         {product.photos?.length ? (
           <div
-            // Focusable so keyboard users can scroll through the photos with the arrow keys.
-            tabIndex={product.photos.length > 1 ? 0 : undefined}
-            role={product.photos.length > 1 ? "group" : undefined}
-            aria-label={product.photos.length > 1 ? `${product.name} photos` : undefined}
-            onClick={product.photos.length > 1 ? (e) => showNext(e.currentTarget) : undefined}
-            className={`absolute inset-0 flex ${product.photos.length > 1 ? "cursor-pointer" : ""} snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]`}
+            ref={setStrip}
+            // Focusable so keyboard users can scroll with the arrow keys and press Enter to enlarge.
+            tabIndex={0}
+            role="group"
+            aria-label={`${product.name}, ${count > 1 ? `${count} photos` : "photo"}. Press Enter to enlarge.`}
+            onClick={(e) => setViewing(photoIndex(e.currentTarget))}
+            onKeyDown={(e) => e.key === "Enter" && setViewing(photoIndex(e.currentTarget))}
+            className="absolute inset-0 flex cursor-zoom-in snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
           >
             {product.photos.map((file, i) => {
               const src = `${import.meta.env.BASE_URL}photos/${file}`
@@ -73,12 +82,23 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             <StitchMark className="absolute left-4 top-4 h-2 w-16 text-white/50" />
           </>
         )}
-        {(product.photos?.length ?? 0) > 1 && (
+        {count > 1 && (
+          <>
+            <button type="button" aria-label="Previous photo" onClick={() => slide(strip, -1)} className={`${chevron} left-2`}>
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button type="button" aria-label="Next photo" onClick={() => slide(strip, 1)} className={`${chevron} right-2`}>
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </>
+        )}
+        {count > 1 && (
           <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-ink/70 px-2.5 py-1 text-xs text-linen-high">
             {product.photos!.length} photos
           </span>
         )}
       </div>
+      {viewing !== null && <Lightbox product={product} start={viewing} onClose={() => setViewing(null)} />}
 
       <div className="flex flex-1 flex-col gap-3 px-5 pb-5 pt-6">
         <div className="flex items-center justify-between gap-2 text-xs text-ink-soft">

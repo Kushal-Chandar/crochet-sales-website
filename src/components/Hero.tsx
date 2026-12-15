@@ -21,6 +21,7 @@ const skeinItem: Variants = {
   },
 }
 
+// Round thumbnails (public/photos/hero-N.webp) ringed in the brand colours.
 const SKEINS = [
   "var(--color-rose)",
   "var(--color-mustard)",
@@ -84,7 +85,7 @@ export function Hero() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="mx-auto mt-16 flex max-w-md items-center justify-center gap-4"
+        className="mx-auto mt-14 flex max-w-lg items-center justify-center gap-3 sm:gap-5"
         aria-hidden="true"
       >
         {SKEINS.map((c, i) => (
@@ -92,11 +93,15 @@ export function Hero() {
             key={i}
             variants={skeinItem}
             whileHover={{ y: -6, rotate: -6 }}
-            className="block h-9 w-9 sm:h-11 sm:w-11"
+            className="block h-14 w-14 sm:h-20 sm:w-20"
           >
-            <span
-              className={shouldReduceMotion ? "block h-full w-full rounded-full shadow-sm" : "skein-sway block h-full w-full rounded-full shadow-sm"}
-              style={{ backgroundColor: c, animationDelay: `${1.3 + i * 0.25}s` }}
+            <img
+              src={`${import.meta.env.BASE_URL}photos/hero-${i + 1}.webp`}
+              alt=""
+              width={240}
+              height={240}
+              className={shouldReduceMotion ? "block h-full w-full rounded-full border-[3px] object-cover shadow-sm" : "skein-sway block h-full w-full rounded-full border-[3px] object-cover shadow-sm"}
+              style={{ borderColor: c, animationDelay: `${1.3 + i * 0.25}s` }}
             />
           </motion.span>
         ))}
