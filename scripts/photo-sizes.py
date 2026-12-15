@@ -2,13 +2,15 @@
 
 Run:  uv run --with pillow python scripts/photo-sizes.py
 
-For each public/photos/NAME.webp (the 1200 px web copy) this writes
-  NAME.avif                      same size, about half the download of the WebP
-  NAME-480.webp / NAME-480.avif  and
-  NAME-800.webp / NAME-800.avif  when the photo is wider than that,
+For each public/photos/NAME.webp (the full-size web copy, up to 2000 px on its long side,
+shown in the photo viewer) this writes
+  NAME.avif                        same size, about half the download of the WebP
+  NAME-480 / NAME-800 / NAME-1200  (.webp and .avif) when the photo is wider than that,
+                                   for the cards
 and records every width in src/data/photo-widths.ts for the site to build `srcset` from.
-Where the full-size original is in originals/ (same shape), copies are made from it, which
-looks a little cleaner than shrinking an already compressed file. Re-run after adding or
+Where the full-size original is in originals/ (same shape and at least as wide), copies are
+made from it, which looks a little cleaner than shrinking an already compressed file. When the
+web copy is bigger than the original (an upscaled photo), the web copy is used. Re-run after adding or
 replacing a photo.
 """
 import pathlib
@@ -19,8 +21,8 @@ from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PHOTOS = ROOT / "public" / "photos"
 OUT = ROOT / "src" / "data" / "photo-widths.ts"
-STEPS = (480, 800)
-VARIANT = re.compile(r"-(480|800)\.(webp|avif)$")
+STEPS = (480, 800, 1200)
+VARIANT = re.compile(r"-(480|800|1200)\.(webp|avif)$")
 WEBP_QUALITY = 80
 AVIF_QUALITY = 55
 
@@ -31,7 +33,7 @@ def source(f: pathlib.Path) -> Image.Image:
     orig = next(iter((ROOT / "originals").glob(f.stem + ".*")), None)
     if orig:
         o = Image.open(orig)
-        if abs(o.width / o.height - web.width / web.height) < 0.01:
+        if o.width >= web.width and abs(o.width / o.height - web.width / web.height) < 0.01:
             return o.convert("RGB")
     return web.convert("RGB")
 
