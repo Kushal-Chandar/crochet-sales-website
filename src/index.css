@@ -1,3 +1,7 @@
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/fraunces/opsz-italic.css";
+@import "@fontsource-variable/karla/index.css";
+@import "@fontsource/space-mono/latin-400.css";
 @import "tailwindcss";
 
 @theme {
@@ -15,8 +19,8 @@
   --color-indigo: #465c7a;
   --color-indigo-deep: #344762;
 
-  --font-serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", ui-serif, serif;
-  --font-sans: "Karla", "Segoe UI", ui-sans-serif, sans-serif;
+  --font-serif: "Fraunces Variable", "Fraunces", "Iowan Old Style", "Palatino Linotype", ui-serif, serif;
+  --font-sans: "Karla Variable", "Karla", "Segoe UI", ui-sans-serif, sans-serif;
   --font-mono: "Space Mono", "SFMono-Regular", ui-monospace, monospace;
 }
 

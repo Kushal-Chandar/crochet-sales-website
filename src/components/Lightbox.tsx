@@ -13,9 +13,16 @@ export function Lightbox({ product, start, onClose }: { product: Product; start:
   const [current, setCurrent] = useState(start)
 
   useEffect(() => {
-    dialog.current?.showModal()
+    const d = dialog.current
+    if (d && !d.open) d.showModal()
     const s = strip.current
     if (s) s.scrollTo({ left: start * s.clientWidth, behavior: "instant" })
+    // Keep the page behind from scrolling while the viewer is open.
+    const before = document.documentElement.style.overflow
+    document.documentElement.style.overflow = "hidden"
+    return () => {
+      document.documentElement.style.overflow = before
+    }
   }, [start])
 
   const go = (to: number) => {
@@ -49,8 +56,11 @@ export function Lightbox({ product, start, onClose }: { product: Product; start:
         <div className="relative min-h-0 flex-1">
           <div
             ref={strip}
+            tabIndex={0}
+            role="group"
+            aria-label="Photos. Use the left and right arrow keys to move between them."
             onScroll={(e) => setCurrent(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-            className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
+            className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
           >
             {photos.map((file, i) => (
               <div key={file} className="flex h-full w-full shrink-0 snap-center items-center justify-center px-2 sm:px-16">

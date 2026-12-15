@@ -6,11 +6,6 @@ const container: Variants = {
   show: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
 }
 
-const item: Variants = {
-  hidden: { opacity: 0, y: 22 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
-}
-
 const skeinItem: Variants = {
   hidden: { opacity: 0, scale: 0.4, rotate: -20 },
   show: {
@@ -35,14 +30,10 @@ export function Hero() {
 
   return (
     <section id="top" className="relative overflow-hidden px-6 pt-14 pb-14 sm:pt-28 sm:pb-24">
-      <motion.div
-        variants={container}
-        initial="hidden"
-        animate="show"
-        className="mx-auto max-w-3xl text-center"
-      >
-        <motion.h1
-          variants={item}
+      {/* The heading, text and button are also written out in index.html so they show before
+          JavaScript loads. Keep the two in sync. */}
+      <div className="mx-auto max-w-3xl text-center">
+        <h1
           className="font-serif text-[clamp(2rem,9vw,3rem)] leading-[1.12] text-ink sm:text-6xl sm:leading-[1.08] md:text-7xl"
         >
           handmade crochet
@@ -69,17 +60,17 @@ export function Hero() {
           </span>
           <br />
           one stitch at a time.
-        </motion.h1>
-        <motion.p variants={item} className="mx-auto mt-7 max-w-md text-balance text-base leading-relaxed text-ink-soft sm:text-lg">
+        </h1>
+        <p className="mx-auto mt-7 max-w-md text-balance text-base leading-relaxed text-ink-soft sm:text-lg">
           Accessories, home décor and gifts, made to order. Browse the catalogue,
           then send a WhatsApp message to make one yours.
-        </motion.p>
-        <motion.div variants={item} className="mt-9">
+        </p>
+        <div className="mt-9">
           <Button asChild variant="primary">
             <a href="#catalogue">See the catalogue &darr;</a>
           </Button>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
 
       <motion.div
         variants={container}

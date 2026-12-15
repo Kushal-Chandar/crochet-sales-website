@@ -2,7 +2,7 @@ import path from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { SHOP, PRODUCTS, waLink } from './src/data/shop.ts'
+import { PRODUCTS, waLink } from './src/data/shop.ts'
 
 // Custom domain: put it here, e.g. 'example.com'. Leave empty for GitHub Pages.
 const domain = ''
@@ -12,11 +12,18 @@ const siteUrl = domain ? `https://${domain}/` : `https://kushal-chandar.github.i
 
 // Shown only when JavaScript is off (and to simple crawlers).
 const noscript = () =>
-  `<h1>${SHOP.name}</h1><p>${SHOP.tagline}. Please turn on JavaScript to browse the catalogue, or <a href="${waLink()}">message us on WhatsApp</a>.</p><ul>${PRODUCTS.map((p: { name: string; desc: string }) => `<li>${p.name}: ${p.desc}</li>`).join('')}</ul>`
+  `<p>Please turn on JavaScript to see photos and filters, or <a href="${waLink()}">message us on WhatsApp</a>.</p><ul>${PRODUCTS.map((p: { name: string; desc: string }) => `<li>${p.name}: ${p.desc}</li>`).join('')}</ul>`
 
 const site = (): Plugin => ({
   name: 'site',
-  transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', siteUrl).replace('%NOSCRIPT%', noscript()),
+  transformIndexHtml: (html, ctx) => {
+    // Start downloading the fonts used by the first screen right away.
+    const fonts = Object.keys(ctx.bundle ?? {})
+      .filter((f) => /(fraunces-latin-opsz-(normal|italic)|karla-latin-wght-normal)-.*\.woff2$/.test(f))
+      .map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${f}" />`)
+      .join('\n    ')
+    return html.replaceAll('%SITE_URL%', siteUrl).replace('%NOSCRIPT%', noscript()).replace('</head>', `    ${fonts}\n  </head>`)
+  },
   generateBundle() {
     if (!domain) return
     this.emitFile({ type: 'asset', fileName: 'CNAME', source: domain })

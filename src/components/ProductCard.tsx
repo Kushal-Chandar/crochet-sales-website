@@ -63,11 +63,12 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
               return (
                 // The whole piece stays visible; a blurred copy fills the spare space.
                 <div key={file} className="relative h-full w-full shrink-0 snap-center overflow-hidden">
-                  <img src={src} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl" />
+                  <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl" />
                   <img
                     src={src}
                     alt={`${product.name}, photo ${i + 1} of ${product.photos!.length}`}
                     loading="lazy"
+                    decoding="async"
                     className="relative h-full w-full object-contain"
                   />
                 </div>
@@ -117,7 +118,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             href={waLink(product.name)}
             target="_blank"
             rel="noopener"
-            aria-label={`Enquire about ${product.name} on WhatsApp`}
+            aria-label={`Enquire on WhatsApp about ${product.name}`}
             className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-ink/20 px-4 text-sm text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
           >
             <WhatsAppIcon className="h-4 w-4" />
