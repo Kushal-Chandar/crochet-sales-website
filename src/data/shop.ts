@@ -60,6 +60,7 @@ export const PRODUCTS: Product[] = [
   { id: "hair", name: "Hair Accessories", category: "fashion", desc: "Bows, round motifs and a pastel hairband.", photos: ["04-hair-accessories-2.jpg", "04-hair-accessories-1.jpg", "04-hair-accessories-3.jpg", "04-hair-accessories-4.jpg"] },
   { id: "cushion", name: "Floral Textured Cushion", category: "home", desc: "A colourful textured cushion with floral accents.", photos: ["05-cushion-1.jpg", "01-cover-1.jpg"] },
   { id: "bandhanvar-beaded", name: "Floral & Beaded Bandhanvar", category: "festive", desc: "A door hanging with crochet flowers and beads.", photos: ["07-bandhanvar-flowers-2.jpg", "07-bandhanvar-flowers-1.jpg", "07-bandhanvar-flowers-3.jpg"] },
+  { id: "bandhanvar-gota", name: "Gota & Bell Bandhanvar", category: "festive", desc: "Red and yellow crochet door hanging with gota flowers and bells.", photos: ["bandhanvar-gota-bells-1.jpg"] },
   { id: "bandhanvar-bells", name: "Pearl & Bell Bandhanvar", category: "festive", desc: "A bandhanvar with flowers, pearls and bells.", photos: ["08-bandhanvar-pearls-bells-1.jpg", "08-bandhanvar-pearls-bells-2.jpg"] },
   { id: "festive-hanging", name: "Festive Floral Hanging", category: "festive", desc: "Hangings with crochet flowers, pearls or coin trim.", photos: ["09-festive-1.jpg", "09-festive-2.jpg"] },
   { id: "santa", name: "Santa Ornament", category: "festive", desc: "A crocheted Santa to hang up for Christmas.", photos: ["09-festive-3.jpg"] },
