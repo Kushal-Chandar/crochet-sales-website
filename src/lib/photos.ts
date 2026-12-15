@@ -9,10 +9,12 @@ export function photoSet(file: string, base: string) {
   const list = PHOTO_WIDTHS[file] ?? []
   const url = (w: number, ext: string) => `${base}photos/${stem}${w === list[list.length - 1] ? "" : `-${w}`}.${ext}`
   const set = (ext: string) => list.map((w) => `${url(w, ext)} ${w}w`).join(", ")
+  // No entry in PHOTO_WIDTHS means the copies were never made, so there is no AVIF file to
+  // point at. A <picture> does not fall back after a missing <source>, so leave AVIF out.
   return {
     src: `${base}photos/${file}`,
     srcSet: list.length > 1 ? set("webp") : undefined,
-    avifSrc: `${base}photos/${stem}.avif`,
+    avifSrc: list.length ? `${base}photos/${stem}.avif` : undefined,
     avifSrcSet: list.length ? set("avif") : undefined,
   }
 }

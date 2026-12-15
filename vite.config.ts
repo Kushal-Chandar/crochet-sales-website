@@ -1,8 +1,10 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { PRODUCTS, waLink } from './src/data/shop.ts'
+import { CATEGORIES, PRODUCTS, SHOP, waLink } from './src/data/shop.ts'
+import { PHOTO_WIDTHS } from './src/data/photo-widths.ts'
 import { CARD_SIZES, photoSet } from './src/lib/photos.ts'
 
 // Custom domain: put it here, e.g. 'example.com'. Leave empty for GitHub Pages.
@@ -16,8 +18,48 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const noscript = () =>
   `<p>Please turn on JavaScript to see photos and filters, or <a href="${waLink()}">message us on WhatsApp</a>.</p><ul>${PRODUCTS.map((p: { name: string; desc: string }) => `<li>${esc(p.name)}: ${esc(p.desc)}</li>`).join('')}</ul>`
 
+// Catch mistakes in src/data/shop.ts before they reach the live site: a misspelt photo name,
+// a photo added without running scripts/photo-sizes.py, or two items with the same id.
+// A build stops with the list of problems; the dev server only prints them.
+function catalogueProblems(): string[] {
+  const problems: string[] = []
+  const photos = path.resolve(import.meta.dirname, 'public/photos')
+  const has = (f: string) => fs.existsSync(path.join(photos, f))
+  const ids = new Set<string>()
+  if (!/^\d{10,15}$/.test(SHOP.whatsappNumber)) problems.push(`SHOP.whatsappNumber "${SHOP.whatsappNumber}" should be digits only, with the country code (e.g. 919742992477).`)
+  for (const n of [1, 2, 3, 4, 5]) if (!has(`hero-${n}.webp`)) problems.push(`public/photos/hero-${n}.webp is missing (round photo in the first screen).`)
+  for (const p of PRODUCTS) {
+    const where = `Item "${p.id || p.name}"`
+    if (!p.id) problems.push(`${where} has no id.`)
+    else if (ids.has(p.id)) problems.push(`${where}: the id "${p.id}" is used twice. Each item needs its own id.`)
+    ids.add(p.id)
+    if (!p.name.trim()) problems.push(`${where} has no name.`)
+    if (!p.desc.trim()) problems.push(`${where} has no description.`)
+    if (!(p.category in CATEGORIES)) problems.push(`${where}: unknown category "${p.category}".`)
+    for (const file of p.photos ?? []) {
+      if (!file.endsWith('.webp')) { problems.push(`${where}: photo "${file}" should be a .webp file.`); continue }
+      if (!has(file)) { problems.push(`${where}: photo "${file}" is not in public/photos/ (check the spelling).`); continue }
+      const widths = PHOTO_WIDTHS[file]
+      if (!widths?.length) { problems.push(`${where}: photo "${file}" has no smaller or AVIF copies. Run: uv run --with pillow python scripts/photo-sizes.py`); continue }
+      const stem = file.replace(/\.webp$/, '')
+      for (const w of widths) {
+        const name = w === widths[widths.length - 1] ? stem : `${stem}-${w}`
+        for (const ext of ['webp', 'avif']) if (!has(`${name}.${ext}`)) problems.push(`${where}: "${name}.${ext}" is missing. Run: uv run --with pillow python scripts/photo-sizes.py`)
+      }
+    }
+  }
+  return problems
+}
+
 const site = (): Plugin => ({
   name: 'site',
+  buildStart() {
+    const problems = catalogueProblems()
+    if (!problems.length) return
+    const text = `Catalogue problems in src/data/shop.ts:\n  - ${problems.join('\n  - ')}`
+    if (this.meta.watchMode) this.warn(text)
+    else this.error(text)
+  },
   transformIndexHtml: (html, ctx) => {
     // Start downloading the fonts used by the first screen right away.
     const fonts = Object.keys(ctx.bundle ?? {})
@@ -29,7 +71,7 @@ const site = (): Plugin => ({
     const hero = [1, 2, 3, 4, 5].map((n) => `<link rel="preload" as="image" href="${base}photos/hero-${n}.webp" />`)
     const first = PRODUCTS[0]?.photos?.[0]
     const card = first ? photoSet(first, base) : null
-    const cardLink = card
+    const cardLink = card?.avifSrc
       ? `<link rel="preload" as="image" type="image/avif" href="${card.avifSrc}" imagesrcset="${card.avifSrcSet}" imagesizes="${CARD_SIZES}" />`
       : ''
     const page = html.replaceAll('%SITE_URL%', siteUrl).replace('%NOSCRIPT%', noscript())
