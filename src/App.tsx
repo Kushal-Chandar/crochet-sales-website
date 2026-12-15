@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion"
 import { SiteHeader } from "@/components/SiteHeader"
 import { ScrollThread } from "@/components/ScrollThread"
 import { Hero } from "@/components/Hero"
@@ -8,7 +9,14 @@ import { SiteFooter } from "@/components/SiteFooter"
 
 function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-linen text-ink">
+      <a
+        href="#catalogue"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-linen-high"
+      >
+        Skip to the catalogue
+      </a>
       <ScrollThread />
       <SiteHeader />
       <main>
@@ -19,6 +27,7 @@ function App() {
       </main>
       <SiteFooter />
     </div>
+    </MotionConfig>
   )
 }
 

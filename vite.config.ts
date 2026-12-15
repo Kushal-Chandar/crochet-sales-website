@@ -2,6 +2,7 @@ import path from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { SHOP, PRODUCTS, waLink } from './src/data/shop.ts'
 
 // Custom domain: put it here, e.g. 'example.com'. Leave empty for GitHub Pages.
 const domain = ''
@@ -9,11 +10,19 @@ const domain = ''
 const base = domain ? '/' : '/crochet-sales-website/'
 const siteUrl = domain ? `https://${domain}/` : `https://kushal-chandar.github.io${base}`
 
+// Shown only when JavaScript is off (and to simple crawlers).
+const noscript = () =>
+  `<h1>${SHOP.name}</h1><p>${SHOP.tagline}. Please turn on JavaScript to browse the catalogue, or <a href="${waLink()}">message us on WhatsApp</a>.</p><ul>${PRODUCTS.map((p: { name: string; desc: string }) => `<li>${p.name}: ${p.desc}</li>`).join('')}</ul>`
+
 const site = (): Plugin => ({
   name: 'site',
-  transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', siteUrl),
+  transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', siteUrl).replace('%NOSCRIPT%', noscript()),
   generateBundle() {
-    if (domain) this.emitFile({ type: 'asset', fileName: 'CNAME', source: domain })
+    if (!domain) return
+    this.emitFile({ type: 'asset', fileName: 'CNAME', source: domain })
+    // Search engines only read these at the root of a domain, so they only help with a custom domain.
+    this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n` })
+    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${siteUrl}</loc></url></urlset>\n` })
   },
 })
 

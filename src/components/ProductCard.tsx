@@ -42,8 +42,12 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
       >
         {product.photos?.length ? (
           <div
-            onClick={(e) => showNext(e.currentTarget)}
-            className="absolute inset-0 flex cursor-pointer snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
+            // Focusable so keyboard users can scroll through the photos with the arrow keys.
+            tabIndex={product.photos.length > 1 ? 0 : undefined}
+            role={product.photos.length > 1 ? "group" : undefined}
+            aria-label={product.photos.length > 1 ? `${product.name} photos` : undefined}
+            onClick={product.photos.length > 1 ? (e) => showNext(e.currentTarget) : undefined}
+            className={`absolute inset-0 flex ${product.photos.length > 1 ? "cursor-pointer" : ""} snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]`}
           >
             {product.photos.map((file, i) => {
               const src = `${import.meta.env.BASE_URL}photos/${file}`
