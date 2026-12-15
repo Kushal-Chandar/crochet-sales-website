@@ -16,6 +16,8 @@ Made-to-order crochet catalogue. No prices or cart; enquiries go to WhatsApp and
 - Photos: put a web-sized `.webp` (1200 px wide, quality about 80) in `public/photos/`, list its name in `photos` on the item, then run
   `uv run --with pillow python scripts/photo-sizes.py`. That makes the smaller phone copies and the AVIF copies (about half the download) and updates
   `src/data/photo-widths.ts`. Commit all of them. If the original full-size photo is in `originals/` with the same file name, the copies are made from it.
+- `npm run build` (and so the publish) stops with a plain list of problems if `shop.ts` has a mistake: a misspelt
+  photo name, a photo without its copies, two items with the same id, or a malformed WhatsApp number.
 
 ## Brand files (in `public/`)
 
