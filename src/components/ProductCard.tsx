@@ -11,9 +11,19 @@ const TALL = PRODUCTS.some((p) => p.photos?.length)
 
 const photoIndex = (strip: HTMLElement) => Math.round(strip.scrollLeft / strip.clientWidth)
 
+const motion = (): ScrollBehavior =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+
 function slide(strip: HTMLElement | null, by: number) {
-  if (strip) strip.scrollBy({ left: by * strip.clientWidth, behavior: "smooth" })
+  if (strip) strip.scrollBy({ left: by * strip.clientWidth, behavior: motion() })
 }
+
+function show(strip: HTMLElement | null, i: number, behavior: ScrollBehavior = motion()) {
+  if (strip) strip.scrollTo({ left: i * strip.clientWidth, behavior })
+}
+
+// Small enough that the browser picks the 160 px copy for these.
+const THUMB_SIZES = "48px"
 
 const chevron = "absolute top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-linen-high/90 text-ink opacity-0 shadow transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:grid"
 
@@ -58,6 +68,8 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
   // Only the first photo downloads up front. The rest of the strip waits until the card is seen or touched.
   const [seen, setSeen] = useState(false)
   const count = product.photos?.length ?? 0
+  // Which photo the strip is showing, so the matching thumbnail is marked.
+  const [active, setActive] = useState(0)
 
   return (
     <m.article
@@ -83,6 +95,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             role="group"
             aria-label={`${product.name}, ${count > 1 ? `${count} photos` : "photo"}. Press Enter to enlarge.`}
             onClick={(e) => setViewing(photoIndex(e.currentTarget))}
+            onScroll={(e) => setActive(photoIndex(e.currentTarget))}
             onPointerDown={() => setSeen(true)}
             onFocus={() => setSeen(true)}
             onKeyDown={(e) => e.key === "Enter" && setViewing(photoIndex(e.currentTarget))}
@@ -120,15 +133,38 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             </button>
           </>
         )}
-        {count > 1 && (
-          <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-ink/70 px-2.5 py-1 text-xs text-linen-high">
-            {product.photos!.length} photos
-          </span>
-        )}
       </div>
       {viewing !== null && <Lightbox product={product} start={viewing} onClose={() => setViewing(null)} />}
 
       <div className="flex flex-1 flex-col gap-3 px-5 pb-5 pt-6">
+        {count > 1 && (
+          // Every photo of the piece at a glance. Tap (or hover with a mouse) to show it above; swiping still works too.
+          <div role="group" aria-label={`Photos of ${product.name}`} className="-mx-1 -mt-2 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none]">
+            {product.photos!.map((file, i) => {
+              const { src, srcSet, avifSrcSet } = photoSet(file, import.meta.env.BASE_URL)
+              const on = i === active
+              return (
+                <button
+                  key={file}
+                  type="button"
+                  aria-label={`Show photo ${i + 1} of ${count}`}
+                  aria-pressed={on}
+                  onClick={() => { setSeen(true); setActive(i); show(strip, i) }}
+                  onPointerEnter={(e) => { if (e.pointerType === "mouse") { setSeen(true); setActive(i); show(strip, i, "auto") } }}
+                  className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-linen-deep outline-offset-2 transition duration-200 ${on ? "opacity-100 ring-2 ring-offset-2 ring-offset-linen-high" : "opacity-60 hover:opacity-100"}`}
+                  style={on ? { ["--tw-ring-color" as string]: cat.accentDeep } : undefined}
+                >
+                  {seen && (
+                    <picture className="contents">
+                      {avifSrcSet && <source type="image/avif" srcSet={avifSrcSet} sizes={THUMB_SIZES} />}
+                      <img src={src} srcSet={srcSet} sizes={THUMB_SIZES} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                    </picture>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        )}
         <div className="flex items-center justify-between gap-2 text-xs text-ink-soft">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: cat.accent }} aria-hidden="true" />

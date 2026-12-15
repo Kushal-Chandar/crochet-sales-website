@@ -1,7 +1,7 @@
 import { PHOTO_WIDTHS } from "../data/photo-widths.ts"
 
 // Each photo has a full-size file (NAME.webp and NAME.avif) and, when worthwhile, smaller
-// copies (NAME-480, NAME-800) made by scripts/photo-sizes.py. AVIF is about half the size of
+// copies (NAME-160 for thumbnails, NAME-480, NAME-800, NAME-1200) made by scripts/photo-sizes.py. AVIF is about half the size of
 // WebP; browsers without AVIF fall back to WebP. The browser picks the smallest copy that
 // still looks sharp on the screen it is running on.
 export function photoSet(file: string, base: string) {

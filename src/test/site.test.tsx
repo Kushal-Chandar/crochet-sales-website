@@ -55,6 +55,22 @@ describe("catalogue", () => {
 })
 
 describe("photos", () => {
+  it("shows a thumbnail for every photo of a piece, and marks the one picked", async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const product = PRODUCTS.find((p) => (p.photos?.length ?? 0) > 1)!
+    const rail = screen.getByRole("group", { name: `Photos of ${product.name}` })
+    const thumbs = within(rail).getAllByRole("button")
+    expect(thumbs).toHaveLength(product.photos!.length)
+    expect(thumbs[0].getAttribute("aria-pressed")).toBe("true")
+    await user.click(thumbs[1])
+    expect(thumbs[1].getAttribute("aria-pressed")).toBe("true")
+    expect(thumbs[0].getAttribute("aria-pressed")).toBe("false")
+    // A piece with one photo has no thumbnail row.
+    const single = PRODUCTS.find((p) => p.photos?.length === 1)
+    if (single) expect(screen.queryByRole("group", { name: `Photos of ${single.name}` })).toBeNull()
+  })
+
   it("leaves out AVIF when a photo has no copies yet", () => {
     const set = photoSet("not-processed-yet.webp", "/")
     expect(set.src).toBe("/photos/not-processed-yet.webp")
