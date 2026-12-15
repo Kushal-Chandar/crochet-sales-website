@@ -33,17 +33,20 @@ describe("catalogue", () => {
   it("filters to one category", async () => {
     const user = userEvent.setup()
     render(<App />)
-    const festive = PRODUCTS.filter((p) => p.category === "festive").length
-    await user.click(screen.getByRole("button", { name: CATEGORIES.festive.label }))
-    expect(screen.getByRole("button", { name: CATEGORIES.festive.label }).getAttribute("aria-pressed")).toBe("true")
-    expect(await screen.findByText(`${festive} ${festive === 1 ? "piece" : "pieces"}`)).toBeTruthy()
+    // Use whichever category the first item is in, so the test keeps working as items change.
+    const id = PRODUCTS[0].category
+    const count = PRODUCTS.filter((p) => p.category === id).length
+    await user.click(screen.getByRole("button", { name: CATEGORIES[id].label }))
+    expect(screen.getByRole("button", { name: CATEGORIES[id].label }).getAttribute("aria-pressed")).toBe("true")
+    expect(await screen.findByText(`${count} ${count === 1 ? "piece" : "pieces"}`)).toBeTruthy()
   })
 
   it("opens and closes the photo viewer", async () => {
     const user = userEvent.setup()
     render(<App />)
     const first = PRODUCTS[0]
-    await user.click(screen.getByRole("group", { name: new RegExp(`^${first.name}, `) }))
+    const n = first.photos!.length
+    await user.click(screen.getByRole("group", { name: `${first.name}, ${n > 1 ? `${n} photos` : "photo"}. Press Enter to enlarge.` }))
     const viewer = screen.getByRole("dialog", { name: `${first.name} photos` })
     expect(within(viewer).getAllByRole("img").length).toBe(first.photos!.length)
     await user.click(within(viewer).getByRole("button", { name: "Close photos" }))
@@ -73,6 +76,5 @@ describe("error page", () => {
     )
     expect(screen.getByRole("button", { name: "Reload the page" })).toBeTruthy()
     expect((screen.getByRole("link", { name: "Message on WhatsApp" }) as HTMLAnchorElement).href).toContain(`wa.me/${SHOP.whatsappNumber}`)
-    vi.restoreAllMocks()
   })
 })

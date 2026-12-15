@@ -27,6 +27,7 @@ function catalogueProblems(): string[] {
   const photos = path.resolve(import.meta.dirname, 'public/photos')
   const has = (f: string) => fs.existsSync(path.join(photos, f))
   const ids = new Set<string>()
+  const names = new Set<string>()
   if (!/^\d{10,15}$/.test(SHOP.whatsappNumber)) problems.push(`SHOP.whatsappNumber "${SHOP.whatsappNumber}" should be digits only, with the country code (e.g. 919742992477).`)
   for (const n of [1, 2, 3, 4, 5]) if (!has(`hero-${n}.webp`)) problems.push(`public/photos/hero-${n}.webp is missing (round photo in the first screen).`)
   for (const p of PRODUCTS) {
@@ -35,6 +36,10 @@ function catalogueProblems(): string[] {
     else if (ids.has(p.id)) problems.push(`${where}: the id "${p.id}" is used twice. Each item needs its own id.`)
     ids.add(p.id)
     if (!p.name.trim()) problems.push(`${where} has no name.`)
+    else if (names.has(p.name)) problems.push(`${where}: the name "${p.name}" is used twice. Give each item its own name, so WhatsApp messages say which one.`)
+    names.add(p.name)
+    const dupes = (p.photos ?? []).filter((f, i, all) => all.indexOf(f) !== i)
+    if (dupes.length) problems.push(`${where}: photo "${dupes[0]}" is listed twice.`)
     if (!p.desc.trim()) problems.push(`${where} has no description.`)
     if (!(p.category in CATEGORIES)) problems.push(`${where}: unknown category "${p.category}".`)
     for (const file of p.photos ?? []) {
@@ -111,11 +116,12 @@ const site = (): Plugin => ({
     const cardLink = card?.avifSrc
       ? `<link rel="preload" as="image" type="image/avif" href="${card.avifSrc}" imagesrcset="${card.avifSrcSet}" imagesizes="${CARD_SIZES}" />`
       : ''
-    const page = html.replaceAll('%SITE_URL%', siteUrl).replace('%NOSCRIPT%', noscript())
+    const page = html.replaceAll('%SITE_URL%', siteUrl).replace('%NOSCRIPT%', noscript()).replace('%WA_LINK%', waLink())
     // Only the main page uses these fonts and photos (the 404 page has no #root).
     if (!page.includes('id="root"')) return page
     const security = ctx.bundle ? `<meta http-equiv="Content-Security-Policy" content="${csp}" />\n    ` : ''
-    const head = page.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    ${security}<meta name="referrer" content="strict-origin-when-cross-origin" />`)
+    const head = page.replace(/<meta charset=[^>]*>/i, (tag) => `${tag}\n    ${security}<meta name="referrer" content="strict-origin-when-cross-origin" />`)
+    if (ctx.bundle && !head.includes('Content-Security-Policy')) throw new Error('index.html needs a <meta charset> tag; the security policy is placed after it.')
     const ld = `<script type="application/ld+json">${structuredData()}</script>`
     return head.replace('</head>', `    ${fonts}\n    ${[...hero, cardLink, ld].join('\n    ')}\n  </head>`)
   },
@@ -138,5 +144,5 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
-  test: { environment: 'jsdom', setupFiles: ['src/test/setup.ts'] },
+  test: { environment: 'jsdom', setupFiles: ['src/test/setup.ts'], restoreMocks: true },
 })

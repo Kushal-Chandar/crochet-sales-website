@@ -16,6 +16,9 @@ const skeinItem: Variants = {
   },
 }
 
+// A one-pixel transparent image, shown in place of a hero photo that fails to load.
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+
 // Round thumbnails (public/photos/hero-N.webp) ringed in the brand colours.
 const SKEINS = [
   "var(--color-rose)",
@@ -92,7 +95,7 @@ export function Hero() {
               width={240}
               height={240}
               // A missing photo leaves just the coloured ring rather than a broken-image icon.
-              onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+              onError={(e) => (e.currentTarget.src = BLANK)}
               className={shouldReduceMotion ? "block h-full w-full rounded-full border-[3px] object-cover shadow-sm" : "skein-sway block h-full w-full rounded-full border-[3px] object-cover shadow-sm"}
               style={{ borderColor: c, animationDelay: `${1.3 + i * 0.25}s` }}
             />

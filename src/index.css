@@ -54,6 +54,21 @@
   }
 }
 
+/* Last resort if the animation code failed to load: show the pieces that were waiting to fade in. */
+.no-motion [style*="opacity"] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Only appears if the page's script hasn't taken over after 10 seconds (see index.html). */
+.late-hint {
+  opacity: 0;
+  animation: late-hint-in 0.4s ease 10s forwards;
+}
+@keyframes late-hint-in {
+  to { opacity: 1; }
+}
+
 @keyframes skein-sway {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-4px) rotate(-4deg); }
