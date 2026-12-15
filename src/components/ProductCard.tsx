@@ -106,11 +106,10 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
               // The first photo of the first card is also preloaded in index.html, so it starts at once.
               const eager = index === 0 && i === 0
               return (
-                // The whole piece stays visible; a blurred copy fills the spare space.
+                // Every photo is made 4:5 like the card, so it fills the card edge to edge.
                 <div key={file} className="relative grid h-full w-full shrink-0 snap-center place-items-center overflow-hidden">
                   <YarnMark />
-                  <Photo file={file} alt="" load={load} eager={eager} className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl" />
-                  <Photo file={file} alt={`${product.name}, photo ${i + 1} of ${product.photos!.length}`} load={load} eager={eager} className="absolute inset-0 h-full w-full object-contain" />
+                  <Photo file={file} alt={`${product.name}, photo ${i + 1} of ${product.photos!.length}`} load={load} eager={eager} className="absolute inset-0 h-full w-full object-cover" />
                 </div>
               )
             })}
