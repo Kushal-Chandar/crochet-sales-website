@@ -34,4 +34,4 @@ function Button({ className, variant, asChild = false, ...props }: ButtonProps) 
   )
 }
 
-export { Button, buttonVariants }
+export { Button }

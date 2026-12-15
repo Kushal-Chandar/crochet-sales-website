@@ -5,6 +5,27 @@ import { WhatsAppIcon } from "@/components/icons"
 
 const arrow = "grid h-11 w-11 place-items-center rounded-full bg-linen-high/90 text-ink shadow transition-colors hover:bg-white focus-visible:bg-white"
 
+// One full-size photo. Only the one that was tapped loads at once; the others load as they
+// come into view, so opening an item doesn't download all of its photos on mobile data.
+function ViewerPhoto({ file, alt, eager }: { file: string; alt: string; eager: boolean }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) return <p className="px-6 text-center text-sm opacity-80">This photo couldn't be loaded. Please try again later.</p>
+  const { src, avifSrc } = photoSet(file, import.meta.env.BASE_URL)
+  return (
+    <picture className="contents">
+      {avifSrc && <source type="image/avif" srcSet={avifSrc} />}
+      <img
+        src={src}
+        alt={alt}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        onError={() => setFailed(true)}
+        className="max-h-full max-w-full rounded-lg object-contain"
+      />
+    </picture>
+  )
+}
+
 // Full-screen photo viewer. Uses the browser's own <dialog>, which traps focus,
 // closes on Esc and puts the rest of the page out of reach for screen readers.
 export function Lightbox({ product, start, onClose }: { product: Product; start: number; onClose: () => void }) {
@@ -36,7 +57,6 @@ export function Lightbox({ product, start, onClose }: { product: Product; start:
       ref={dialog}
       aria-label={`${product.name} photos`}
       onClose={onClose}
-      onClick={(e) => e.target === dialog.current && dialog.current?.close()}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") go(current + 1)
         if (e.key === "ArrowLeft") go(current - 1)
@@ -64,15 +84,13 @@ export function Lightbox({ product, start, onClose }: { product: Product; start:
             className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
           >
             {photos.map((file, i) => (
-              <div key={file} className="flex h-full w-full shrink-0 snap-center items-center justify-center px-2 sm:px-16">
-                <picture className="contents">
-                  <source type="image/avif" srcSet={photoSet(file, import.meta.env.BASE_URL).avifSrc} />
-                  <img
-                    src={`${import.meta.env.BASE_URL}photos/${file}`}
-                    alt={`${product.name}, photo ${i + 1} of ${photos.length}`}
-                    className="max-h-full max-w-full rounded-lg object-contain"
-                  />
-                </picture>
+              // Tapping the dark space around a photo closes the viewer, like most photo viewers.
+              <div
+                key={file}
+                onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+                className="flex h-full w-full shrink-0 snap-center items-center justify-center px-2 sm:px-16"
+              >
+                <ViewerPhoto file={file} alt={`${product.name}, photo ${i + 1} of ${photos.length}`} eager={i === start} />
               </div>
             ))}
           </div>

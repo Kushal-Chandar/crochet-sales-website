@@ -91,6 +91,8 @@ export function Hero() {
               alt=""
               width={240}
               height={240}
+              // A missing photo leaves just the coloured ring rather than a broken-image icon.
+              onError={(e) => (e.currentTarget.style.visibility = "hidden")}
               className={shouldReduceMotion ? "block h-full w-full rounded-full border-[3px] object-cover shadow-sm" : "skein-sway block h-full w-full rounded-full border-[3px] object-cover shadow-sm"}
               style={{ borderColor: c, animationDelay: `${1.3 + i * 0.25}s` }}
             />

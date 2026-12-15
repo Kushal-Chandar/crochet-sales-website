@@ -1,5 +1,5 @@
 import { m } from "framer-motion"
-import { CATEGORIES, type CategoryId } from "@/data/shop"
+import { CATEGORIES, PRODUCTS, type CategoryId } from "@/data/shop"
 
 export type FilterValue = CategoryId | "all"
 
@@ -12,7 +12,10 @@ export function CategoryFilters({
 }) {
   const chips: { id: FilterValue; label: string; dot?: string }[] = [
     { id: "all", label: "All pieces" },
-    ...(Object.entries(CATEGORIES) as [CategoryId, (typeof CATEGORIES)[CategoryId]][]).map(
+    // A category with no items yet gets no button, so nobody lands on an empty list.
+    ...(Object.entries(CATEGORIES) as [CategoryId, (typeof CATEGORIES)[CategoryId]][])
+      .filter(([id]) => PRODUCTS.some((p) => p.category === id))
+      .map(
       ([id, c]) => ({ id, label: c.label, dot: c.accent })
     ),
   ]

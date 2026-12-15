@@ -18,13 +18,16 @@ function slide(strip: HTMLElement | null, by: number) {
 const chevron = "absolute top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-linen-high/90 text-ink opacity-0 shadow transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:grid"
 
 // One photo: AVIF where the browser can show it, WebP otherwise. Nothing is requested until `load` is true.
+// If the file can't be loaded it is hidden, so the yarn mark behind it shows instead of a broken-image icon.
 function Photo({ file, alt, className, load, eager }: { file: string; alt: string; className: string; load: boolean; eager: boolean }) {
-  if (!load) return null
+  const [failed, setFailed] = useState(false)
+  if (!load || failed) return null
   const { src, srcSet, avifSrcSet } = photoSet(file, import.meta.env.BASE_URL)
   return (
     <picture className="contents">
-      <source type="image/avif" srcSet={avifSrcSet} sizes={CARD_SIZES} />
+      {avifSrcSet && <source type="image/avif" srcSet={avifSrcSet} sizes={CARD_SIZES} />}
       <img
+        onError={() => setFailed(true)}
         src={src}
         srcSet={srcSet}
         sizes={CARD_SIZES}
@@ -83,7 +86,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             onPointerDown={() => setSeen(true)}
             onFocus={() => setSeen(true)}
             onKeyDown={(e) => e.key === "Enter" && setViewing(photoIndex(e.currentTarget))}
-            className="absolute inset-0 flex cursor-zoom-in snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
+            className="absolute inset-0 flex cursor-zoom-in snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
           >
             {product.photos.map((file, i) => {
               const load = i === 0 || seen
@@ -91,9 +94,10 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
               const eager = index === 0 && i === 0
               return (
                 // The whole piece stays visible; a blurred copy fills the spare space.
-                <div key={file} className="relative h-full w-full shrink-0 snap-center overflow-hidden">
+                <div key={file} className="relative grid h-full w-full shrink-0 snap-center place-items-center overflow-hidden">
+                  <YarnMark />
                   <Photo file={file} alt="" load={load} eager={eager} className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl" />
-                  <Photo file={file} alt={`${product.name}, photo ${i + 1} of ${product.photos!.length}`} load={load} eager={eager} className="relative h-full w-full object-contain" />
+                  <Photo file={file} alt={`${product.name}, photo ${i + 1} of ${product.photos!.length}`} load={load} eager={eager} className="absolute inset-0 h-full w-full object-contain" />
                 </div>
               )
             })}
