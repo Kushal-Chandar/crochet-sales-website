@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master]
+  # Other branches and pull requests are built and checked, but not published.
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,8 +13,9 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('check-{0}', github.ref) || 'pages' }}
+  # Let a publish that has started finish, rather than cutting it off half way.
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -24,12 +27,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      # Also stops on catalogue mistakes in src/data/shop.ts (see vite.config.ts).
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
