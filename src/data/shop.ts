@@ -4,8 +4,8 @@ export const SHOP = {
   tagline: "Handmade crochet: accessories, home décor and gifts",
   closing: "Made with love, one stitch at a time",
   whatsappNumber: "919742992477", // country code + number, no + or spaces
-  // TODO: Instagram handle not known yet. Instagram links stay hidden while this is empty.
-  instagramHandle: "",
+  // Instagram links are hidden if this is left empty.
+  instagramHandle: "crochetcollective2025",
 }
 
 export function waLink(itemName?: string) {
