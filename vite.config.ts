@@ -3,7 +3,7 @@ import path from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { CATEGORIES, PRODUCTS, SHOP, waLink } from './src/data/shop.ts'
+import { CATEGORIES, PRODUCTS, SHOP, igLink, waLink } from './src/data/shop.ts'
 import { PHOTO_WIDTHS } from './src/data/photo-widths.ts'
 import { CARD_SIZES, photoSet } from './src/lib/photos.ts'
 
@@ -51,6 +51,42 @@ function catalogueProblems(): string[] {
   return problems
 }
 
+// Tells search engines who runs the site and how to reach them (schema.org Organization).
+const structuredData = () =>
+  JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', name: SHOP.name, url: siteUrl, inLanguage: 'en-IN' },
+      {
+        '@type': 'Organization',
+        name: SHOP.name,
+        url: siteUrl,
+        logo: `${siteUrl}icon-512.png`,
+        image: `${siteUrl}share.jpg`,
+        description: SHOP.tagline,
+        ...(igLink ? { sameAs: [igLink] } : {}),
+        contactPoint: { '@type': 'ContactPoint', telephone: `+${SHOP.whatsappNumber}`, contactType: 'sales', areaServed: 'IN' },
+      },
+    ],
+  }).replace(/</g, '\\u003c')
+
+// The site only loads its own files, so the browser is told to refuse anything else. This
+// limits the damage if a bad link or script ever got into the page. (GitHub Pages can't send
+// security headers, so it goes in a meta tag; the dev server is left alone.)
+const csp = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+  'upgrade-insecure-requests',
+].join('; ')
+
 const site = (): Plugin => ({
   name: 'site',
   buildStart() {
@@ -76,7 +112,11 @@ const site = (): Plugin => ({
       : ''
     const page = html.replaceAll('%SITE_URL%', siteUrl).replace('%NOSCRIPT%', noscript())
     // Only the main page uses these fonts and photos (the 404 page has no #root).
-    return page.includes('id="root"') ? page.replace('</head>', `    ${fonts}\n    ${[...hero, cardLink].join('\n    ')}\n  </head>`) : page
+    if (!page.includes('id="root"')) return page
+    const security = ctx.bundle ? `<meta http-equiv="Content-Security-Policy" content="${csp}" />\n    ` : ''
+    const head = page.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    ${security}<meta name="referrer" content="strict-origin-when-cross-origin" />`)
+    const ld = `<script type="application/ld+json">${structuredData()}</script>`
+    return head.replace('</head>', `    ${fonts}\n    ${[...hero, cardLink, ld].join('\n    ')}\n  </head>`)
   },
   generateBundle() {
     if (!domain) return
