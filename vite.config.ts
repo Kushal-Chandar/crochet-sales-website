@@ -11,18 +11,21 @@ const base = domain ? '/' : '/crochet-sales-website/'
 const siteUrl = domain ? `https://${domain}/` : `https://kushal-chandar.github.io${base}`
 
 // Shown only when JavaScript is off (and to simple crawlers).
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const noscript = () =>
-  `<p>Please turn on JavaScript to see photos and filters, or <a href="${waLink()}">message us on WhatsApp</a>.</p><ul>${PRODUCTS.map((p: { name: string; desc: string }) => `<li>${p.name}: ${p.desc}</li>`).join('')}</ul>`
+  `<p>Please turn on JavaScript to see photos and filters, or <a href="${waLink()}">message us on WhatsApp</a>.</p><ul>${PRODUCTS.map((p: { name: string; desc: string }) => `<li>${esc(p.name)}: ${esc(p.desc)}</li>`).join('')}</ul>`
 
 const site = (): Plugin => ({
   name: 'site',
   transformIndexHtml: (html, ctx) => {
     // Start downloading the fonts used by the first screen right away.
     const fonts = Object.keys(ctx.bundle ?? {})
-      .filter((f) => /(fraunces-latin-opsz-(normal|italic)|karla-latin-wght-normal)-.*\.woff2$/.test(f))
+      .filter((f) => /(fraunces-latin-opsz-(normal|italic)|karla-latin-wght-normal|space-mono-latin-400-normal)-.*\.woff2$/.test(f))
       .map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${f}" />`)
       .join('\n    ')
-    return html.replaceAll('%SITE_URL%', siteUrl).replace('%NOSCRIPT%', noscript()).replace('</head>', `    ${fonts}\n  </head>`)
+    const page = html.replaceAll('%SITE_URL%', siteUrl).replace('%NOSCRIPT%', noscript())
+    // Only the main page uses these fonts (the 404 page has no #root).
+    return page.includes('id="root"') ? page.replace('</head>', `    ${fonts}\n  </head>`) : page
   },
   generateBundle() {
     if (!domain) return
@@ -36,6 +39,7 @@ const site = (): Plugin => ({
 // https://vite.dev/config/
 export default defineConfig({
   base,
+  build: { rollupOptions: { input: { main: 'index.html', notFound: '404.html' } } },
   plugins: [react(), tailwindcss(), site()],
   resolve: {
     alias: {
