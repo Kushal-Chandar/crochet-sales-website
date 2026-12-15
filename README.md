@@ -8,6 +8,7 @@ Made-to-order crochet catalogue. No prices or cart; enquiries go to WhatsApp and
     npm run dev
     npm run build
     npm run lint
+    npm test           # quick checks of the catalogue, filters, photo viewer and error page
 
 ## Update
 

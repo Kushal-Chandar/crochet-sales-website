@@ -28,6 +28,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       # Also stops on catalogue mistakes in src/data/shop.ts (see vite.config.ts).
       - run: npm run build
       - if: github.event_name != 'pull_request'
