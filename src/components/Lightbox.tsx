@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { photoSet } from "@/lib/photos"
 import { waLink, type Product } from "@/data/shop"
 import { WhatsAppIcon } from "@/components/icons"
 
@@ -64,11 +65,14 @@ export function Lightbox({ product, start, onClose }: { product: Product; start:
           >
             {photos.map((file, i) => (
               <div key={file} className="flex h-full w-full shrink-0 snap-center items-center justify-center px-2 sm:px-16">
-                <img
-                  src={`${import.meta.env.BASE_URL}photos/${file}`}
-                  alt={`${product.name}, photo ${i + 1} of ${photos.length}`}
-                  className="max-h-full max-w-full rounded-lg object-contain"
-                />
+                <picture className="contents">
+                  <source type="image/avif" srcSet={photoSet(file, import.meta.env.BASE_URL).avifSrc} />
+                  <img
+                    src={`${import.meta.env.BASE_URL}photos/${file}`}
+                    alt={`${product.name}, photo ${i + 1} of ${photos.length}`}
+                    className="max-h-full max-w-full rounded-lg object-contain"
+                  />
+                </picture>
               </div>
             ))}
           </div>

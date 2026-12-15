@@ -12,7 +12,9 @@ Made-to-order crochet catalogue. No prices or cart; enquiries go to WhatsApp and
 ## Update
 
 - Items, categories, WhatsApp number, Instagram handle: `src/data/shop.ts`
-- Photos: put web-sized `.webp` files in `public/photos/` (1200 px on the long side), then list their names in `photos` on the item
+- Photos: put a web-sized `.webp` (1200 px wide, quality about 80) in `public/photos/`, list its name in `photos` on the item, then run
+  `uv run --with pillow python scripts/photo-sizes.py`. That makes the smaller phone copies and the AVIF copies (about half the download) and updates
+  `src/data/photo-widths.ts`. Commit all of them. If the original full-size photo is in `originals/` with the same file name, the copies are made from it.
 
 ## Brand files (in `public/`)
 

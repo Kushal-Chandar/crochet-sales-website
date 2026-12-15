@@ -3,6 +3,7 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { PRODUCTS, waLink } from './src/data/shop.ts'
+import { CARD_SIZES, photoSet } from './src/lib/photos.ts'
 
 // Custom domain: put it here, e.g. 'example.com'. Leave empty for GitHub Pages.
 const domain = ''
@@ -23,9 +24,17 @@ const site = (): Plugin => ({
       .filter((f) => /(fraunces-latin-opsz-(normal|italic)|karla-latin-wght-normal|space-mono-latin-400-normal)-.*\.woff2$/.test(f))
       .map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${f}" />`)
       .join('\n    ')
+    // Start the first screen's photos before the scripts have drawn the page: the round
+    // thumbnails in the hero and the first photo of the first card.
+    const hero = [1, 2, 3, 4, 5].map((n) => `<link rel="preload" as="image" href="${base}photos/hero-${n}.webp" />`)
+    const first = PRODUCTS[0]?.photos?.[0]
+    const card = first ? photoSet(first, base) : null
+    const cardLink = card
+      ? `<link rel="preload" as="image" type="image/avif" href="${card.avifSrc}" imagesrcset="${card.avifSrcSet}" imagesizes="${CARD_SIZES}" />`
+      : ''
     const page = html.replaceAll('%SITE_URL%', siteUrl).replace('%NOSCRIPT%', noscript())
-    // Only the main page uses these fonts (the 404 page has no #root).
-    return page.includes('id="root"') ? page.replace('</head>', `    ${fonts}\n  </head>`) : page
+    // Only the main page uses these fonts and photos (the 404 page has no #root).
+    return page.includes('id="root"') ? page.replace('</head>', `    ${fonts}\n    ${[...hero, cardLink].join('\n    ')}\n  </head>`) : page
   },
   generateBundle() {
     if (!domain) return

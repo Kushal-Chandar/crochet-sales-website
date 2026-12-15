@@ -1,4 +1,4 @@
-import { motion } from "framer-motion"
+import { m } from "framer-motion"
 import { CATEGORIES, type CategoryId } from "@/data/shop"
 
 export type FilterValue = CategoryId | "all"
@@ -30,7 +30,7 @@ export function CategoryFilters({
             className="relative min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors sm:px-5"
           >
             {active && (
-              <motion.span
+              <m.span
                 layoutId="filter-pill"
                 transition={{ type: "spring", stiffness: 400, damping: 32 }}
                 className="absolute inset-0 rounded-full bg-ink"

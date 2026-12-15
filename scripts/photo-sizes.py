@@ -1,0 +1,72 @@
+"""Make the smaller and AVIF copies of every catalogue photo so phones download less.
+
+Run:  uv run --with pillow python scripts/photo-sizes.py
+
+For each public/photos/NAME.webp (the 1200 px web copy) this writes
+  NAME.avif                      same size, about half the download of the WebP
+  NAME-480.webp / NAME-480.avif  and
+  NAME-800.webp / NAME-800.avif  when the photo is wider than that,
+and records every width in src/data/photo-widths.ts for the site to build `srcset` from.
+Where the full-size original is in originals/ (same shape), copies are made from it, which
+looks a little cleaner than shrinking an already compressed file. Re-run after adding or
+replacing a photo.
+"""
+import pathlib
+import re
+
+from PIL import Image
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PHOTOS = ROOT / "public" / "photos"
+OUT = ROOT / "src" / "data" / "photo-widths.ts"
+STEPS = (480, 800)
+VARIANT = re.compile(r"-(480|800)\.(webp|avif)$")
+WEBP_QUALITY = 80
+AVIF_QUALITY = 55
+
+
+def source(f: pathlib.Path) -> Image.Image:
+    web = Image.open(f)
+    web.load()
+    orig = next(iter((ROOT / "originals").glob(f.stem + ".*")), None)
+    if orig:
+        o = Image.open(orig)
+        if abs(o.width / o.height - web.width / web.height) < 0.01:
+            return o.convert("RGB")
+    return web.convert("RGB")
+
+
+def save(im: Image.Image, stem: str, width: int, keep_webp: bool) -> None:
+    h = round(im.height * width / im.width)
+    sized = im if im.size == (width, h) else im.resize((width, h), Image.LANCZOS)
+    if keep_webp:
+        sized.save(PHOTOS / f"{stem}.webp", "WEBP", quality=WEBP_QUALITY, method=6)
+    sized.save(PHOTOS / f"{stem}.avif", "AVIF", quality=AVIF_QUALITY, speed=5)
+
+
+widths: dict[str, list[int]] = {}
+for f in sorted(PHOTOS.glob("*.webp")):
+    if VARIANT.search(f.name) or f.name.startswith("hero-"):
+        continue
+    full_w = Image.open(f).width
+    im = source(f)
+    have = []
+    for step in STEPS:
+        if full_w > step * 1.2:  # not worth a copy that is almost the same size
+            save(im, f"{f.stem}-{step}", step, True)
+            have.append(step)
+        else:
+            for ext in ("webp", "avif"):
+                (PHOTOS / f"{f.stem}-{step}.{ext}").unlink(missing_ok=True)
+    save(im, f.stem, full_w, True)
+    widths[f.name] = have + [full_w]
+
+body = ",\n".join(f'  "{k}": {v}' for k, v in widths.items())
+OUT.write_text("// Made by scripts/photo-sizes.py. Do not edit by hand.\nexport const PHOTO_WIDTHS: Record<string, number[]> = {\n" + body + ",\n}\n")
+
+
+def total(pattern: str) -> int:
+    return sum(p.stat().st_size for p in PHOTOS.glob(pattern) if not p.name.startswith("hero-")) // 1024
+
+
+print(f"{len(widths)} photos | WebP {total('*.webp')} KB, AVIF {total('*.avif')} KB (all sizes)")

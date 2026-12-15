@@ -1,10 +1,10 @@
-import { motion } from "framer-motion"
+import { m } from "framer-motion"
 
 export function StitchDivider({ className }: { className?: string }) {
   return (
     <div className={className} aria-hidden="true">
       <svg viewBox="0 0 320 14" className="mx-auto h-3.5 w-44 text-ink-soft/45">
-        <motion.path
+        <m.path
           d="M2 7 Q 22 -3, 42 7 T 82 7 T 122 7 T 162 7 T 202 7 T 242 7 T 282 7 T 318 7"
           fill="none"
           stroke="currentColor"

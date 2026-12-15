@@ -1,9 +1,10 @@
 import { useState } from "react"
-import { motion } from "framer-motion"
+import { m } from "framer-motion"
 import { CATEGORIES, PRODUCTS, waLink, type Product } from "@/data/shop"
 import { StitchMark } from "@/components/StitchMark"
 import { WhatsAppIcon } from "@/components/icons"
 import { Lightbox } from "@/components/Lightbox"
+import { CARD_SIZES, photoSet } from "@/lib/photos"
 
 // Once any item has photos, every card takes the photo shape so rows stay even.
 const TALL = PRODUCTS.some((p) => p.photos?.length)
@@ -15,6 +16,27 @@ function slide(strip: HTMLElement | null, by: number) {
 }
 
 const chevron = "absolute top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-linen-high/90 text-ink opacity-0 shadow transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:grid"
+
+// One photo: AVIF where the browser can show it, WebP otherwise. Nothing is requested until `load` is true.
+function Photo({ file, alt, className, load, eager }: { file: string; alt: string; className: string; load: boolean; eager: boolean }) {
+  if (!load) return null
+  const { src, srcSet, avifSrcSet } = photoSet(file, import.meta.env.BASE_URL)
+  return (
+    <picture className="contents">
+      <source type="image/avif" srcSet={avifSrcSet} sizes={CARD_SIZES} />
+      <img
+        src={src}
+        srcSet={srcSet}
+        sizes={CARD_SIZES}
+        alt={alt}
+        aria-hidden={alt ? undefined : true}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        className={className}
+      />
+    </picture>
+  )
+}
 
 function YarnMark() {
   return (
@@ -30,14 +52,17 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
   const cat = CATEGORIES[product.category]
   const [viewing, setViewing] = useState<number | null>(null)
   const [strip, setStrip] = useState<HTMLDivElement | null>(null)
+  // Only the first photo downloads up front. The rest of the strip waits until the card is seen or touched.
+  const [seen, setSeen] = useState(false)
   const count = product.photos?.length ?? 0
 
   return (
-    <motion.article
+    <m.article
       layout
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-10% 0px -10% 0px" }}
+      onViewportEnter={() => setSeen(true)}
       exit={{ opacity: 0, scale: 0.94 }}
       transition={{ duration: 0.45, delay: Math.min(index, 5) * 0.06, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -6 }}
@@ -55,22 +80,20 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             role="group"
             aria-label={`${product.name}, ${count > 1 ? `${count} photos` : "photo"}. Press Enter to enlarge.`}
             onClick={(e) => setViewing(photoIndex(e.currentTarget))}
+            onPointerDown={() => setSeen(true)}
+            onFocus={() => setSeen(true)}
             onKeyDown={(e) => e.key === "Enter" && setViewing(photoIndex(e.currentTarget))}
             className="absolute inset-0 flex cursor-zoom-in snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
           >
             {product.photos.map((file, i) => {
-              const src = `${import.meta.env.BASE_URL}photos/${file}`
+              const load = i === 0 || seen
+              // The first photo of the first card is also preloaded in index.html, so it starts at once.
+              const eager = index === 0 && i === 0
               return (
                 // The whole piece stays visible; a blurred copy fills the spare space.
                 <div key={file} className="relative h-full w-full shrink-0 snap-center overflow-hidden">
-                  <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl" />
-                  <img
-                    src={src}
-                    alt={`${product.name}, photo ${i + 1} of ${product.photos!.length}`}
-                    loading="lazy"
-                    decoding="async"
-                    className="relative h-full w-full object-contain"
-                  />
+                  <Photo file={file} alt="" load={load} eager={eager} className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl" />
+                  <Photo file={file} alt={`${product.name}, photo ${i + 1} of ${product.photos!.length}`} load={load} eager={eager} className="relative h-full w-full object-contain" />
                 </div>
               )
             })}
@@ -126,6 +149,6 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
           </a>
         </div>
       </div>
-    </motion.article>
+    </m.article>
   )
 }

@@ -1,4 +1,4 @@
-import { motion, useReducedMotion, type Variants } from "framer-motion"
+import { m, useReducedMotion, type Variants } from "framer-motion"
 import { Button } from "@/components/ui/button"
 
 const container: Variants = {
@@ -40,14 +40,14 @@ export function Hero() {
           <br />
           <span className="relative inline-block italic text-rose-deep">
             made with love,
-            <motion.svg
+            <m.svg
               viewBox="0 0 220 14"
               preserveAspectRatio="none"
               className="absolute -bottom-1 left-0 h-3 w-full text-rose-deep/70 sm:h-3.5"
               fill="none"
               aria-hidden="true"
             >
-              <motion.path
+              <m.path
                 d="M2 8 Q 24 1, 46 8 T 90 8 T 134 8 T 178 8 T 218 8"
                 stroke="currentColor"
                 strokeWidth="4"
@@ -56,7 +56,7 @@ export function Hero() {
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 0.9, delay: 1.05, ease: "easeInOut" }}
               />
-            </motion.svg>
+            </m.svg>
           </span>
           <br />
           one stitch at a time.
@@ -72,7 +72,7 @@ export function Hero() {
         </div>
       </div>
 
-      <motion.div
+      <m.div
         variants={container}
         initial="hidden"
         animate="show"
@@ -80,7 +80,7 @@ export function Hero() {
         aria-hidden="true"
       >
         {SKEINS.map((c, i) => (
-          <motion.span
+          <m.span
             key={i}
             variants={skeinItem}
             whileHover={{ y: -6, rotate: -6 }}
@@ -94,9 +94,9 @@ export function Hero() {
               className={shouldReduceMotion ? "block h-full w-full rounded-full border-[3px] object-cover shadow-sm" : "skein-sway block h-full w-full rounded-full border-[3px] object-cover shadow-sm"}
               style={{ borderColor: c, animationDelay: `${1.3 + i * 0.25}s` }}
             />
-          </motion.span>
+          </m.span>
         ))}
-      </motion.div>
+      </m.div>
     </section>
   )
 }
