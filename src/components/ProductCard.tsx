@@ -1,10 +1,13 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { m } from "framer-motion"
 import { CATEGORIES, PRODUCTS, waLink, type Product } from "@/data/shop"
 import { StitchMark } from "@/components/StitchMark"
 import { WhatsAppIcon } from "@/components/icons"
 import { Lightbox } from "@/components/Lightbox"
+import { ShareButton } from "@/components/ShareButton"
+import { addViewerToHistory, itemUrl } from "@/lib/links"
 import { CARD_SIZES, photoSet } from "@/lib/photos"
+import { useRetry } from "@/lib/use-retry"
 
 // Once any item has photos, every card takes the photo shape so rows stay even.
 const TALL = PRODUCTS.some((p) => p.photos?.length)
@@ -28,19 +31,19 @@ const THUMB_SIZES = "48px"
 const chevron = "absolute top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-linen-high/90 text-ink opacity-0 shadow transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:grid"
 
 // One photo: AVIF where the browser can show it, WebP otherwise. Nothing is requested until `load` is true.
-// If the file can't be loaded it is hidden, so the yarn mark behind it shows instead of a broken-image icon.
-function Photo({ file, alt, className, load, eager }: { file: string; alt: string; className: string; load: boolean; eager: boolean }) {
-  const [failed, setFailed] = useState(false)
-  if (!load || failed) return null
+// If the file can't be loaded, even after trying again, it is hidden, so the yarn mark behind it shows instead of a broken-image icon.
+function Photo({ file, alt, className, load, eager = false, sizes = CARD_SIZES }: { file: string; alt: string; className: string; load: boolean; eager?: boolean; sizes?: string }) {
+  const { attempt, waiting, onError } = useRetry()
+  if (!load || waiting) return null
   const { src, srcSet, avifSrcSet } = photoSet(file, import.meta.env.BASE_URL)
   return (
-    <picture className="contents">
-      {avifSrcSet && <source type="image/avif" srcSet={avifSrcSet} sizes={CARD_SIZES} />}
+    <picture key={attempt} className="contents">
+      {avifSrcSet && <source type="image/avif" srcSet={avifSrcSet} sizes={sizes} />}
       <img
-        onError={() => setFailed(true)}
+        onError={onError}
         src={src}
         srcSet={srcSet}
-        sizes={CARD_SIZES}
+        sizes={sizes}
         alt={alt}
         aria-hidden={alt ? undefined : true}
         loading={eager ? "eager" : "lazy"}
@@ -61,18 +64,51 @@ function YarnMark() {
   )
 }
 
-export function ProductCard({ product, index }: { product: Product; index: number }) {
+// Size, colours and so on, for whichever of them are filled in for this item in shop.ts.
+function Details({ product }: { product: Product }) {
+  const rows = [
+    ["Size", product.size],
+    ["Colours", product.colours],
+    ["Ready in", product.makingTime],
+    ["Price", product.priceFrom && `from ₹${product.priceFrom.toLocaleString("en-IN")}`],
+  ].filter(([, value]) => value)
+  if (!rows.length) return null
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-ink-soft">{label}</dt>
+          <dd className="text-ink">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+export function ProductCard({ product, index, target = null }: { product: Product; index: number; target?: { photo: number } | null }) {
   const cat = CATEGORIES[product.category]
   const [viewing, setViewing] = useState<number | null>(null)
   const [strip, setStrip] = useState<HTMLDivElement | null>(null)
   // Only the first photo downloads up front. The rest of the strip waits until the card is seen or touched.
-  const [seen, setSeen] = useState(false)
+  const [touched, setSeen] = useState(false)
+  const seen = touched || target !== null
   const count = product.photos?.length ?? 0
   // Which photo the strip is showing, so the matching thumbnail is marked.
-  const [active, setActive] = useState(0)
+  const [active, setActive] = useState(target?.photo ?? 0)
+
+  // A shared link to this piece: show the photo it names (scrolling the strip marks its thumbnail).
+  useEffect(() => {
+    if (target) show(strip, target.photo, "instant")
+  }, [target, strip])
+
+  const enlarge = (i: number) => {
+    addViewerToHistory()
+    setViewing(i)
+  }
 
   return (
     <m.article
+      id={`item-${product.id}`}
       layout
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -81,7 +117,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
       exit={{ opacity: 0, scale: 0.94 }}
       transition={{ duration: 0.45, delay: Math.min(index, 5) * 0.06, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -6 }}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-linen-high shadow-[0_1px_0_0_var(--color-linen-deep)]"
+      className="group flex scroll-mt-36 flex-col overflow-hidden rounded-2xl bg-linen-high shadow-[0_1px_0_0_var(--color-linen-deep)]"
     >
       <div
         className={`scallop-edge relative flex items-center justify-center overflow-hidden ${TALL ? "aspect-[4/5]" : "h-44"}`}
@@ -94,11 +130,11 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             tabIndex={0}
             role="group"
             aria-label={`${product.name}, ${count > 1 ? `${count} photos` : "photo"}. Press Enter to enlarge.`}
-            onClick={(e) => setViewing(photoIndex(e.currentTarget))}
+            onClick={(e) => enlarge(photoIndex(e.currentTarget))}
             onScroll={(e) => setActive(photoIndex(e.currentTarget))}
             onPointerDown={() => setSeen(true)}
             onFocus={() => setSeen(true)}
-            onKeyDown={(e) => e.key === "Enter" && setViewing(photoIndex(e.currentTarget))}
+            onKeyDown={(e) => e.key === "Enter" && enlarge(photoIndex(e.currentTarget))}
             className="absolute inset-0 flex cursor-zoom-in snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
           >
             {product.photos.map((file, i) => {
@@ -140,7 +176,6 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
           // Every photo of the piece at a glance. Tap (or hover with a mouse) to show it above; swiping still works too.
           <div role="group" aria-label={`Photos of ${product.name}`} className="-mx-1 -mt-2 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none]">
             {product.photos!.map((file, i) => {
-              const { src, srcSet, avifSrcSet } = photoSet(file, import.meta.env.BASE_URL)
               const on = i === active
               return (
                 <button
@@ -153,12 +188,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
                   className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-linen-deep outline-offset-2 transition duration-200 ${on ? "opacity-100 ring-2 ring-offset-2 ring-offset-linen-high" : "opacity-60 hover:opacity-100"}`}
                   style={on ? { ["--tw-ring-color" as string]: cat.accentDeep } : undefined}
                 >
-                  {seen && (
-                    <picture className="contents">
-                      {avifSrcSet && <source type="image/avif" srcSet={avifSrcSet} sizes={THUMB_SIZES} />}
-                      <img src={src} srcSet={srcSet} sizes={THUMB_SIZES} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                    </picture>
-                  )}
+                  <Photo file={file} alt="" load={seen} sizes={THUMB_SIZES} className="h-full w-full object-cover" />
                 </button>
               )
             })}
@@ -174,18 +204,20 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
 
         <h3 className="font-serif text-lg italic leading-snug text-ink">{product.name}</h3>
         <p className="text-sm leading-relaxed text-ink-soft">{product.desc}</p>
+        <Details product={product} />
 
-        <div className="mt-auto border-t border-linen-deep pt-4">
+        <div className="mt-auto flex gap-2 border-t border-linen-deep pt-4">
           <a
-            href={waLink(product.name)}
+            href={waLink(product.name, { url: itemUrl(product.id, active), photo: active, count })}
             target="_blank"
             rel="noopener"
             aria-label={`Enquire on WhatsApp about ${product.name}`}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-ink/20 px-4 text-sm text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
+            className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-ink/20 px-4 text-sm text-ink-soft transition-colors hover:border-rose-deep hover:text-rose-deep"
           >
             <WhatsAppIcon className="h-4 w-4" />
             Enquire on WhatsApp
           </a>
+          <ShareButton name={product.name} url={itemUrl(product.id, active)} />
         </div>
       </div>
     </m.article>

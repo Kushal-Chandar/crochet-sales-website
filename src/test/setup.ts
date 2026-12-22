@@ -26,6 +26,7 @@ window.matchMedia ??= ((query: string) => ({
 })) as unknown as typeof window.matchMedia
 Element.prototype.scrollTo ??= function () {}
 Element.prototype.scrollBy ??= function () {}
+Element.prototype.scrollIntoView ??= function () {}
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute("open", "")
 }

@@ -3,7 +3,7 @@ import { PRODUCTS } from "@/data/shop"
 import { ProductCard } from "@/components/ProductCard"
 import type { FilterValue } from "@/components/CategoryFilters"
 
-export function ProductGrid({ filter }: { filter: FilterValue }) {
+export function ProductGrid({ filter, target }: { filter: FilterValue; target: { item: string; photo: number } | null }) {
   const visible = filter === "all" ? PRODUCTS : PRODUCTS.filter((p) => p.category === filter)
 
   return (
@@ -26,7 +26,7 @@ export function ProductGrid({ filter }: { filter: FilterValue }) {
       <m.div layout className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {visible.map((product, index) => (
-            <ProductCard key={product.id} product={product} index={index} />
+            <ProductCard key={product.id} product={product} index={index} target={target?.item === product.id ? target : null} />
           ))}
         </AnimatePresence>
       </m.div>

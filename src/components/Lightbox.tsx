@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { photoSet } from "@/lib/photos"
+import { itemUrl, viewerIsOpenInHistory } from "@/lib/links"
+import { useRetry } from "@/lib/use-retry"
 import { waLink, type Product } from "@/data/shop"
 import { WhatsAppIcon } from "@/components/icons"
 
@@ -8,18 +10,19 @@ const arrow = "grid h-11 w-11 place-items-center rounded-full bg-linen-high/90 t
 // One full-size photo. Only the one that was tapped loads at once; the others load as they
 // come into view, so opening an item doesn't download all of its photos on mobile data.
 function ViewerPhoto({ file, alt, eager }: { file: string; alt: string; eager: boolean }) {
-  const [failed, setFailed] = useState(false)
+  const { attempt, waiting, failed, onError } = useRetry()
   if (failed) return <p className="px-6 text-center text-sm opacity-80">This photo couldn't be loaded. Please try again later.</p>
+  if (waiting) return null
   const { src, avifSrc } = photoSet(file, import.meta.env.BASE_URL)
   return (
-    <picture className="contents">
+    <picture key={attempt} className="contents">
       {avifSrc && <source type="image/avif" srcSet={avifSrc} />}
       <img
         src={src}
         alt={alt}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        onError={() => setFailed(true)}
+        onError={onError}
         className="max-h-full max-w-full rounded-lg object-contain"
       />
     </picture>
@@ -47,6 +50,19 @@ export function Lightbox({ product, start, onClose }: { product: Product; start:
     }
   }, [start])
 
+  // The phone's Back button closes the viewer (opening it added a step to the history).
+  useEffect(() => {
+    const back = () => dialog.current?.close()
+    window.addEventListener("popstate", back)
+    return () => window.removeEventListener("popstate", back)
+  }, [])
+
+  const closed = () => {
+    onClose()
+    // Closed with the X, Esc or a tap outside: take that extra step out again.
+    if (viewerIsOpenInHistory()) window.history.back()
+  }
+
   const go = (to: number) => {
     const s = strip.current
     if (s) s.scrollTo({ left: Math.max(0, Math.min(photos.length - 1, to)) * s.clientWidth, behavior: "smooth" })
@@ -56,7 +72,7 @@ export function Lightbox({ product, start, onClose }: { product: Product; start:
     <dialog
       ref={dialog}
       aria-label={`${product.name} photos`}
-      onClose={onClose}
+      onClose={closed}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") go(current + 1)
         if (e.key === "ArrowLeft") go(current - 1)
@@ -108,7 +124,7 @@ export function Lightbox({ product, start, onClose }: { product: Product; start:
 
         <div className="flex justify-center px-4 py-4">
           <a
-            href={waLink(product.name)}
+            href={waLink(product.name, { url: itemUrl(product.id, current), photo: current, count: photos.length })}
             target="_blank"
             rel="noopener"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-linen-high px-6 text-sm text-ink transition-colors hover:bg-white"

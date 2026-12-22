@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react"
 import { m } from "framer-motion"
 import { CATEGORIES, PRODUCTS, type CategoryId } from "@/data/shop"
 
@@ -20,8 +21,16 @@ export function CategoryFilters({
     ),
   ]
 
+  // On phones the row scrolls sideways; bring the chosen button to the middle.
+  const row = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const r = row.current
+    const on = r?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (r && on) r.scrollTo({ left: on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2 })
+  }, [value])
+
   return (
-    <div className="-mx-6 flex gap-1 overflow-x-auto px-6 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-2 sm:px-0" role="group" aria-label="Filter by category">
+    <div ref={row} className="relative flex gap-1 overflow-x-auto px-6 py-1 [scrollbar-width:none] sm:flex-wrap sm:justify-center sm:gap-2" role="group" aria-label="Filter by category">
       {chips.map((chip) => {
         const active = value === chip.id
         return (

@@ -28,6 +28,8 @@ function catalogueProblems(): string[] {
   const has = (f: string) => fs.existsSync(path.join(photos, f))
   const ids = new Set<string>()
   const names = new Set<string>()
+  // Both are used in shared links (#bags, #item-rakhi), so they have to work in an address.
+  for (const id of [...Object.keys(CATEGORIES), ...PRODUCTS.map((p) => p.id)]) if (id && !/^[a-z0-9-]+$/.test(id)) problems.push(`The id "${id}" should be small letters, digits and dashes only.`)
   if (!/^\d{10,15}$/.test(SHOP.whatsappNumber)) problems.push(`SHOP.whatsappNumber "${SHOP.whatsappNumber}" should be digits only, with the country code (e.g. 919742992477).`)
   for (const n of [1, 2, 3, 4, 5]) if (!has(`hero-${n}.webp`)) problems.push(`public/photos/hero-${n}.webp is missing (round photo in the first screen).`)
   for (const p of PRODUCTS) {
@@ -40,6 +42,7 @@ function catalogueProblems(): string[] {
     names.add(p.name)
     const dupes = (p.photos ?? []).filter((f, i, all) => all.indexOf(f) !== i)
     if (dupes.length) problems.push(`${where}: photo "${dupes[0]}" is listed twice.`)
+    if (p.priceFrom !== undefined && !(p.priceFrom > 0)) problems.push(`${where}: priceFrom should be a plain number of rupees, e.g. 450. Leave it out if there is no price.`)
     if (!p.desc.trim()) problems.push(`${where} has no description.`)
     if (!(p.category in CATEGORIES)) problems.push(`${where}: unknown category "${p.category}".`)
     for (const file of p.photos ?? []) {

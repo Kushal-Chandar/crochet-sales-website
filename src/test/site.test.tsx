@@ -1,10 +1,14 @@
-import { describe, expect, it, vi } from "vitest"
-import { render, screen, within } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import App from "@/App"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { CATEGORIES, PRODUCTS, SHOP } from "@/data/shop"
+import { ProductCard } from "@/components/ProductCard"
+import { itemUrl, readHash } from "@/lib/links"
 import { photoSet } from "@/lib/photos"
+
+beforeEach(() => window.history.replaceState(null, "", "/"))
 
 describe("catalogue", () => {
   it("shows every item with its own WhatsApp enquiry link", () => {
@@ -13,9 +17,10 @@ describe("catalogue", () => {
       expect(screen.getByRole("heading", { level: 3, name: p.name })).toBeTruthy()
       const link = screen.getByRole("link", { name: `Enquire on WhatsApp about ${p.name}` }) as HTMLAnchorElement
       const url = new URL(link.href)
+      const n = p.photos?.length ?? 0
       expect(url.host).toBe("wa.me")
       expect(url.pathname).toBe(`/${SHOP.whatsappNumber}`)
-      expect(url.searchParams.get("text")).toBe(`Hi! I'm interested in the ${p.name}.`)
+      expect(url.searchParams.get("text")).toBe(`Hi! I'm interested in the ${p.name}${n > 1 ? ` (photo 1 of ${n})` : ""}.\n${itemUrl(p.id)}`)
       expect(link.target).toBe("_blank")
       expect(link.rel).toContain("noopener")
     }
@@ -76,6 +81,94 @@ describe("photos", () => {
     expect(set.src).toBe("/photos/not-processed-yet.webp")
     expect(set.avifSrc).toBeUndefined()
     expect(set.avifSrcSet).toBeUndefined()
+  })
+})
+
+describe("shared links", () => {
+  const many = PRODUCTS.find((p) => (p.photos?.length ?? 0) > 1)!
+
+  it("reads category and item addresses, and ignores anything else", () => {
+    expect(readHash(`#${many.category}`)).toEqual({ category: many.category })
+    expect(readHash(`#item-${many.id}`)).toEqual({ item: many.id, photo: 0 })
+    expect(readHash(`#item-${many.id}/2`)).toEqual({ item: many.id, photo: 1 })
+    expect(readHash(`#item-${many.id}/99`)).toEqual({ item: many.id, photo: many.photos!.length - 1 })
+    for (const other of ["", "#catalogue", "#top", "#item-nope", "#toString"]) expect(readHash(other)).toBeNull()
+    expect(readHash(new URL(itemUrl(many.id, 1)).hash)).toEqual({ item: many.id, photo: 1 })
+  })
+
+  it("opens on the category in the address, and keeps the address in step", async () => {
+    const user = userEvent.setup()
+    const { label } = CATEGORIES[many.category]
+    window.history.replaceState(null, "", `/#${many.category}`)
+    render(<App />)
+    expect(screen.getByRole("button", { name: label }).getAttribute("aria-pressed")).toBe("true")
+    await user.click(screen.getByRole("button", { name: "All pieces" }))
+    expect(window.location.hash).toBe("")
+    await user.click(screen.getByRole("button", { name: label }))
+    expect(window.location.hash).toBe(`#${many.category}`)
+  })
+
+  it("names the photo from the address in the WhatsApp message", () => {
+    window.history.replaceState(null, "", `/#item-${many.id}/2`)
+    render(<App />)
+    const link = screen.getByRole("link", { name: `Enquire on WhatsApp about ${many.name}` }) as HTMLAnchorElement
+    const text = new URL(link.href).searchParams.get("text")
+    expect(text).toContain(`(photo 2 of ${many.photos!.length})`)
+    expect(text).toContain(`#item-${many.id}/2`)
+  })
+})
+
+describe("photo viewer and Back", () => {
+  const open = async () => {
+    const first = PRODUCTS[0]
+    render(<App />)
+    await userEvent.setup().click(screen.getByRole("group", { name: new RegExp(`^${first.name}, .*Press Enter`) }))
+    expect(window.history.state).toEqual({ viewer: true })
+  }
+
+  it("closes when the visitor presses Back", async () => {
+    await open()
+    window.history.back()
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(window.history.state).toBeNull()
+  })
+
+  it("leaves no extra Back step when closed with the X", async () => {
+    await open()
+    await userEvent.setup().click(screen.getByRole("button", { name: "Close photos" }))
+    await waitFor(() => expect(window.history.state).toBeNull())
+  })
+})
+
+describe("cards", () => {
+  it("tries a photo again before giving up on it", () => {
+    vi.useFakeTimers()
+    try {
+      const single = PRODUCTS.find((p) => p.photos?.length === 1)!
+      render(<ProductCard product={single} index={0} />)
+      for (const wait of [1500, 5000]) {
+        fireEvent.error(screen.getByRole("img"))
+        expect(screen.queryByRole("img")).toBeNull()
+        act(() => void vi.advanceTimersByTime(wait))
+        expect(screen.getByRole("img")).toBeTruthy()
+      }
+      fireEvent.error(screen.getByRole("img"))
+      act(() => void vi.advanceTimersByTime(60_000))
+      expect(screen.queryByRole("img")).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("shows only the details that are filled in", () => {
+    const { size: _s, colours: _c, makingTime: _m, priceFrom: _p, ...plain } = PRODUCTS[0]
+    const { unmount } = render(<ProductCard product={plain} index={0} />)
+    expect(screen.queryByText("Size")).toBeNull()
+    unmount()
+    render(<ProductCard product={{ ...plain, size: "20 x 25 cm", priceFrom: 1450 }} index={0} />)
+    expect(screen.getByText("20 x 25 cm")).toBeTruthy()
+    expect(screen.getByText("from ₹1,450")).toBeTruthy()
+    expect(screen.queryByText("Colours")).toBeNull()
   })
 })
 
