@@ -28,7 +28,8 @@ function catalogueProblems(): string[] {
   const has = (f: string) => fs.existsSync(path.join(photos, f))
   const ids = new Set<string>()
   const names = new Set<string>()
-  // Both are used in shared links (#bags, #item-rakhi), so they have to work in an address.
+  // Both are used in shared links (#bags, #rakhi), so they have to work in an address and be different.
+  for (const p of PRODUCTS) if (Object.hasOwn(CATEGORIES, p.id)) problems.push(`Item "${p.id}" has the same id as a category. Change the item's id.`)
   for (const id of [...Object.keys(CATEGORIES), ...PRODUCTS.map((p) => p.id)]) if (id && !/^[a-z0-9-]+$/.test(id)) problems.push(`The id "${id}" should be small letters, digits and dashes only.`)
   if (!/^\d{10,15}$/.test(SHOP.whatsappNumber)) problems.push(`SHOP.whatsappNumber "${SHOP.whatsappNumber}" should be digits only, with the country code (e.g. 919742992477).`)
   for (const n of [1, 2, 3, 4, 5]) if (!has(`hero-${n}.webp`)) problems.push(`public/photos/hero-${n}.webp is missing (round photo in the first screen).`)

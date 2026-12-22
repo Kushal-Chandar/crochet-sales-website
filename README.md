@@ -14,7 +14,7 @@ Made-to-order crochet catalogue. No cart; enquiries go to WhatsApp and delivery 
 
 - Items, categories, WhatsApp number, Instagram handle: `src/data/shop.ts`
 - Optional details per item, shown on its card only when filled in: `size`, `colours`, `makingTime`, and `priceFrom` (rupees, shown as "from ₹450").
-- Links to share: `#bags` (any category id) opens that category, `#item-rakhi` goes to one piece and `#item-rakhi/2` to its second photo.
+- Links to share: `#bags` (any category id) opens that category, `#rakhi` goes to one piece and `#rakhi/2` to its second photo.
   Changing an item's `id` breaks links already shared to it.
 - Photos: put a web-sized `.webp` (1200 px wide, quality about 80) in `public/photos/`, list its name in `photos` on the item, then run
   `uv run --with pillow python scripts/photo-sizes.py`. That makes the smaller phone copies and the AVIF copies (about half the download) and updates

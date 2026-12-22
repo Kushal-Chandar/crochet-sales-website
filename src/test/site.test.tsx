@@ -20,7 +20,7 @@ describe("catalogue", () => {
       const n = p.photos?.length ?? 0
       expect(url.host).toBe("wa.me")
       expect(url.pathname).toBe(`/${SHOP.whatsappNumber}`)
-      expect(url.searchParams.get("text")).toBe(`Hi! I'm interested in the ${p.name}${n > 1 ? ` (photo 1 of ${n})` : ""}.\n${itemUrl(p.id)}`)
+      expect(url.searchParams.get("text")).toBe(`Hi! I like this one: *${p.name}*${n > 1 ? " (design 1)" : ""}. Is it available to order?\n\n${itemUrl(p.id)}`)
       expect(link.target).toBe("_blank")
       expect(link.rel).toContain("noopener")
     }
@@ -89,6 +89,8 @@ describe("shared links", () => {
 
   it("reads category and item addresses, and ignores anything else", () => {
     expect(readHash(`#${many.category}`)).toEqual({ category: many.category })
+    expect(readHash(`#${many.id}`)).toEqual({ item: many.id, photo: 0 })
+    // The first links shared looked like this.
     expect(readHash(`#item-${many.id}`)).toEqual({ item: many.id, photo: 0 })
     expect(readHash(`#item-${many.id}/2`)).toEqual({ item: many.id, photo: 1 })
     expect(readHash(`#item-${many.id}/99`)).toEqual({ item: many.id, photo: many.photos!.length - 1 })
@@ -109,12 +111,12 @@ describe("shared links", () => {
   })
 
   it("names the photo from the address in the WhatsApp message", () => {
-    window.history.replaceState(null, "", `/#item-${many.id}/2`)
+    window.history.replaceState(null, "", `/#${many.id}/2`)
     render(<App />)
     const link = screen.getByRole("link", { name: `Enquire on WhatsApp about ${many.name}` }) as HTMLAnchorElement
     const text = new URL(link.href).searchParams.get("text")
-    expect(text).toContain(`(photo 2 of ${many.photos!.length})`)
-    expect(text).toContain(`#item-${many.id}/2`)
+    expect(text).toContain("(design 2)")
+    expect(text).toContain(`/#${many.id}/2`)
   })
 })
 

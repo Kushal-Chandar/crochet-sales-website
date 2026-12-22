@@ -8,11 +8,12 @@ export const SHOP = {
   instagramHandle: "crochetcollective2025",
 }
 
-// `about` adds which photo the visitor was looking at and a link back to the piece.
+// `about` adds which design (photo) the visitor was looking at and a link back to it.
+// WhatsApp shows *stars* as bold.
 export function waLink(itemName?: string, about?: { url: string; photo: number; count: number }) {
-  const which = about && about.count > 1 ? ` (photo ${about.photo + 1} of ${about.count})` : ""
+  const which = about && about.count > 1 ? ` (design ${about.photo + 1})` : ""
   const text = itemName
-    ? `Hi! I'm interested in the ${itemName}${which}.${about ? `\n${about.url}` : ""}`
+    ? `Hi! I like this one: *${itemName}*${which}. Is it available to order?${about ? `\n\n${about.url}` : ""}`
     : `Hi! I found your catalogue and wanted to ask about a custom order.`
   return `https://wa.me/${SHOP.whatsappNumber}?text=${encodeURIComponent(text)}`
 }
