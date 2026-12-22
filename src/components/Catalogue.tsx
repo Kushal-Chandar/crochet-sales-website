@@ -2,17 +2,17 @@ import { useEffect, useRef, useState } from "react"
 import { Reveal } from "@/components/Reveal"
 import { CategoryFilters, type FilterValue } from "@/components/CategoryFilters"
 import { ProductGrid } from "@/components/ProductGrid"
-import { readHash } from "@/lib/links"
+import { readAddress } from "@/lib/links"
 
 export function Catalogue() {
-  const [target, setTarget] = useState(() => readHash(window.location.hash))
+  const [target, setTarget] = useState(() => readAddress(window.location))
   const [filter, setFilter] = useState<FilterValue>(target && "category" in target ? target.category : "all")
   const results = useRef<HTMLDivElement>(null)
 
   // Follow a shared link typed or tapped while the page is already open.
   useEffect(() => {
     const follow = () => {
-      const next = readHash(window.location.hash)
+      const next = readAddress(window.location)
       if (!next) return
       setTarget(next)
       setFilter("category" in next ? next.category : "all")
@@ -31,8 +31,9 @@ export function Catalogue() {
   const choose = (value: FilterValue) => {
     setFilter(value)
     // Keep the address in step so it can be copied, without adding a Back step for each tap.
-    const { pathname, search } = window.location
-    window.history.replaceState(window.history.state, "", value === "all" ? pathname + search : `#${value}`)
+    // Goes back to the main page's address if this was one piece's page.
+    const page = import.meta.env.BASE_URL + window.location.search
+    window.history.replaceState(window.history.state, "", value === "all" ? page : `${page}#${value}`)
     // Part-way down the list, start the new list from its top.
     const top = results.current
     if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start", behavior: "instant" })

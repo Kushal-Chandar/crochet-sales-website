@@ -11,12 +11,14 @@ and records every width in src/data/photo-widths.ts for the site to build `srcse
 Where the full-size original is in originals/ (same shape and at least as wide), copies are
 made from it, which looks a little cleaner than shrinking an already compressed file. When the
 web copy is bigger than the original (an upscaled photo), the web copy is used and left as it is. Re-run after adding or
-replacing a photo.
+replacing a photo. It also makes the link preview pictures (see share_cards.py).
 """
 import pathlib
 import re
 
 from PIL import Image
+
+import share_cards
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PHOTOS = ROOT / "public" / "photos"
@@ -75,3 +77,5 @@ def total(pattern: str) -> int:
 
 
 print(f"{len(widths)} photos | WebP {total('*.webp')} KB, AVIF {total('*.avif')} KB (all sizes)")
+if __name__ == "__main__":
+    share_cards.make_all()

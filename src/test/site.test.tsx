@@ -5,7 +5,7 @@ import App from "@/App"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { CATEGORIES, PRODUCTS, SHOP } from "@/data/shop"
 import { ProductCard } from "@/components/ProductCard"
-import { itemUrl, readHash } from "@/lib/links"
+import { itemUrl, readAddress, readHash } from "@/lib/links"
 import { photoSet } from "@/lib/photos"
 
 beforeEach(() => window.history.replaceState(null, "", "/"))
@@ -95,7 +95,7 @@ describe("shared links", () => {
     expect(readHash(`#item-${many.id}/2`)).toEqual({ item: many.id, photo: 1 })
     expect(readHash(`#item-${many.id}/99`)).toEqual({ item: many.id, photo: many.photos!.length - 1 })
     for (const other of ["", "#catalogue", "#top", "#item-nope", "#toString"]) expect(readHash(other)).toBeNull()
-    expect(readHash(new URL(itemUrl(many.id, 1)).hash)).toEqual({ item: many.id, photo: 1 })
+    expect(readAddress(new URL(itemUrl(many.id, 1)))).toEqual({ item: many.id, photo: 1 })
   })
 
   it("opens on the category in the address, and keeps the address in step", async () => {
@@ -110,13 +110,20 @@ describe("shared links", () => {
     expect(window.location.hash).toBe(`#${many.category}`)
   })
 
+  it("leaves the page of one piece when a category is picked", async () => {
+    window.history.replaceState(null, "", itemUrl(many.id))
+    render(<App />)
+    await userEvent.setup().click(screen.getByRole("button", { name: CATEGORIES[many.category].label }))
+    expect(window.location.pathname + window.location.hash).toBe(`${import.meta.env.BASE_URL}#${many.category}`)
+  })
+
   it("names the photo from the address in the WhatsApp message", () => {
-    window.history.replaceState(null, "", `/#${many.id}/2`)
+    window.history.replaceState(null, "", itemUrl(many.id, 1))
     render(<App />)
     const link = screen.getByRole("link", { name: `Enquire on WhatsApp about ${many.name}` }) as HTMLAnchorElement
     const text = new URL(link.href).searchParams.get("text")
     expect(text).toContain("(design 2)")
-    expect(text).toContain(`/#${many.id}/2`)
+    expect(text).toContain(`/${many.id}/2/`)
   })
 })
 

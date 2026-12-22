@@ -28,7 +28,8 @@ function catalogueProblems(): string[] {
   const has = (f: string) => fs.existsSync(path.join(photos, f))
   const ids = new Set<string>()
   const names = new Set<string>()
-  // Both are used in shared links (#bags, #rakhi), so they have to work in an address and be different.
+  // Both are used in shared links (#bags, rakhi/), so they have to work in an address and be different.
+  for (const p of PRODUCTS) if (['photos', 'assets'].includes(p.id)) problems.push(`Item "${p.id}": that id is the name of a folder on the site. Change the item's id.`)
   for (const p of PRODUCTS) if (Object.hasOwn(CATEGORIES, p.id)) problems.push(`Item "${p.id}" has the same id as a category. Change the item's id.`)
   for (const id of [...Object.keys(CATEGORIES), ...PRODUCTS.map((p) => p.id)]) if (id && !/^[a-z0-9-]+$/.test(id)) problems.push(`The id "${id}" should be small letters, digits and dashes only.`)
   if (!/^\d{10,15}$/.test(SHOP.whatsappNumber)) problems.push(`SHOP.whatsappNumber "${SHOP.whatsappNumber}" should be digits only, with the country code (e.g. 919742992477).`)
@@ -52,6 +53,7 @@ function catalogueProblems(): string[] {
       const widths = PHOTO_WIDTHS[file]
       if (!widths?.length) { problems.push(`${where}: photo "${file}" has no smaller or AVIF copies. Run: uv run --with pillow python scripts/photo-sizes.py`); continue }
       const stem = file.replace(/\.webp$/, '')
+      if (!has(`share/${stem}.jpg`)) problems.push(`${where}: photo "${file}" has no link preview picture. Run: uv run --with pillow python scripts/share_cards.py`)
       for (const w of widths) {
         const name = w === widths[widths.length - 1] ? stem : `${stem}-${w}`
         for (const ext of ['webp', 'avif']) if (!has(`${name}.${ext}`)) problems.push(`${where}: "${name}.${ext}" is missing. Run: uv run --with pillow python scripts/photo-sizes.py`)
@@ -97,6 +99,38 @@ const csp = [
   'upgrade-insecure-requests',
 ].join('; ')
 
+// One page per piece, and per photo of it: rakhi/, rakhi/2/ and so on. Each is the same page with
+// its own name, description and picture, which is what WhatsApp shows when the link is shared.
+const itemPages = () =>
+  PRODUCTS.flatMap((p) =>
+    (p.photos ?? []).map((file, i) => ({
+      path: `${p.id}/${i ? `${i + 1}/` : ''}`,
+      title: `${p.name} | ${SHOP.name}`,
+      description: `${p.desc} Made to order. Enquire on WhatsApp.`,
+      image: `${siteUrl}photos/share/${file.replace(/\.webp$/, '.jpg')}`,
+      alt: `${p.name}, handmade crochet by ${SHOP.name}`,
+    })),
+  )
+
+function itemPage(html: string, item: ReturnType<typeof itemPages>[number]) {
+  const attr = (s: string) => esc(s).replace(/"/g, '&quot;')
+  const swap = (from: RegExp, to: string) => {
+    if (!from.test(html)) throw new Error(`index.html has no ${from}, needed for the pages of single pieces.`)
+    html = html.replace(from, (_, before: string, after: string) => before + attr(to) + after)
+  }
+  const meta = (name: string, to: string) => swap(new RegExp(`(<meta (?:property|name)="${name}" content=")[^"]*(")`), to)
+  swap(/(<title>)[^<]*(<\/title>)/, item.title)
+  swap(/(<link rel="canonical" href=")[^"]*(")/, siteUrl + item.path)
+  meta('description', item.description)
+  meta('og:title', item.title)
+  meta('og:description', item.description)
+  meta('og:url', siteUrl + item.path)
+  meta('og:image', item.image)
+  meta('og:image:alt', item.alt)
+  meta('twitter:image:alt', item.alt)
+  return html
+}
+
 const site = (): Plugin => ({
   name: 'site',
   buildStart() {
@@ -129,12 +163,20 @@ const site = (): Plugin => ({
     const ld = `<script type="application/ld+json">${structuredData()}</script>`
     return head.replace('</head>', `    ${fonts}\n    ${[...hero, cardLink, ld].join('\n    ')}\n  </head>`)
   },
+  writeBundle({ dir }) {
+    const out = dir ?? path.resolve(import.meta.dirname, 'dist')
+    const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8')
+    for (const item of itemPages()) {
+      fs.mkdirSync(path.join(out, item.path), { recursive: true })
+      fs.writeFileSync(path.join(out, item.path, 'index.html'), itemPage(html, item))
+    }
+  },
   generateBundle() {
     if (!domain) return
     this.emitFile({ type: 'asset', fileName: 'CNAME', source: domain })
     // Search engines only read these at the root of a domain, so they only help with a custom domain.
     this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n` })
-    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${siteUrl}</loc></url></urlset>\n` })
+    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...PRODUCTS.map((p) => `${p.id}/`)].map((u) => `<url><loc>${siteUrl}${u}</loc></url>`).join('')}</urlset>\n` })
   },
 })
 
